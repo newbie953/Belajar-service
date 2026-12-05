@@ -50,7 +50,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Ensure Android SDK licenses
+      - name: Ensure Android SDK packages & licenses
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
@@ -62,6 +62,7 @@ jobs:
           if [ -n "$SDKMANAGER" ]; then
             set +o pipefail
             yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --install "platforms;android-36.1" "platforms;android-36" "build-tools;36.0.0" > /dev/null 2>&1 || true
           fi
 
       - name: Setup Gradle
@@ -85,10 +86,18 @@ jobs:
           chmod +x ./gradlew
 
       - name: Run unit & Robolectric tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: |
+          ./gradlew :app:testDebugUnitTest \
+            --stacktrace --console=plain \
+            -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.workers.max=2
 
       - name: Run Android Lint
-        run: ./gradlew :app:lintDebug --stacktrace
+        run: |
+          ./gradlew :app:lintDebug \
+            --stacktrace --console=plain \
+            -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+            -Dorg.gradle.workers.max=2
 
       - name: Upload test and lint reports
         if: always()
