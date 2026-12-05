@@ -117,11 +117,12 @@ git checkout -b development
 git push -u origin development
 ```
 
-### Konfigurasi GitHub Secrets (Opsional untuk Release APK)
+### Konfigurasi GitHub Secrets (Release APK & Firebase Opsional)
 Untuk mengaktifkan build **APK Release** bertanda tangan di GitHub Actions tanpa mengekspos keystore ke repository, tambahkan secrets berikut pada **Settings → Secrets and variables → Actions**:
 - `UPLOAD_KEYSTORE_BASE64`: Isi file keystore `.jks` yang di-encode Base64.
 - `STORE_PASSWORD`: Password keystore upload.
 - `KEY_PASSWORD`: Password alias key `upload`.
+- `GOOGLE_SERVICES_JSON_BASE64` *(opsional)*: Isi `app/google-services.json` yang di-encode Base64 (atau `GOOGLE_SERVICES_JSON` mentah) jika Anda memilih tidak men-commit `app/google-services.json` ke repository publik.
 
 > **Catatan Keamanan**: Jangan pernah melakukan commit file `.env`, `local.properties`, `*.jks`, atau token pribadi ke GitHub.
 
