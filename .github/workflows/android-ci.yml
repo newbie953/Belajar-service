@@ -23,7 +23,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Locate Android project root
+        run: |
+          if [ -f "settings.gradle.kts" ]; then
+            PROJECT_DIR="."
+          elif [ -f "Belajar-service/settings.gradle.kts" ]; then
+            PROJECT_DIR="Belajar-service"
+          else
+            FOUND="$(find . -maxdepth 3 -name "settings.gradle.kts" | head -n 1 || true)"
+            if [ -z "$FOUND" ]; then
+              echo "::error::settings.gradle.kts tidak ditemukan di repository."
+              exit 1
+            fi
+            PROJECT_DIR="$(dirname "$FOUND")"
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Detected Android project root: $PROJECT_DIR"
+
       - name: Verify project structure & secret hygiene
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           for required_file in \
             "settings.gradle.kts" \
@@ -71,6 +89,7 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Prepare CI environment & debug keystore
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           if [ ! -f ".env" ] && [ -f ".env.example" ]; then
             cp .env.example .env
@@ -92,10 +111,11 @@ jobs:
             echo "GRADLE_CMD=gradle" >> "$GITHUB_ENV"
           fi
 
-      - name: Run unit & Robolectric tests
+      - name: Process Google Services & run unit tests
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           set -o pipefail
-          if ! $GRADLE_CMD :app:testDebugUnitTest \
+          if ! $GRADLE_CMD :app:processDebugGoogleServices :app:testDebugUnitTest \
             --stacktrace --console=plain \
             -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
             -Dorg.gradle.workers.max=2 2>&1 | tee /tmp/ci-test.log; then
@@ -109,6 +129,7 @@ jobs:
           fi
 
       - name: Run Android Lint
+        working-directory: ${{ env.PROJECT_DIR }}
         run: |
           $GRADLE_CMD :app:lintDebug \
             --stacktrace --console=plain \
@@ -121,9 +142,9 @@ jobs:
         with:
           name: android-ci-reports
           path: |
-            app/build/reports/tests/testDebugUnitTest/
-            app/build/reports/lint-results-debug.html
-            app/build/reports/lint-results-debug.xml
+            ${{ env.PROJECT_DIR }}/app/build/reports/tests/testDebugUnitTest/
+            ${{ env.PROJECT_DIR }}/app/build/reports/lint-results-debug.html
+            ${{ env.PROJECT_DIR }}/app/build/reports/lint-results-debug.xml
             /tmp/ci-test.log
           if-no-files-found: ignore
           retention-days: 14
