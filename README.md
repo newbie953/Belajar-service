@@ -65,7 +65,7 @@
 | UI Framework | Jetpack Compose + Material Design 3 |
 | Android Gradle Plugin (AGP) | `9.1.1` |
 | Gradle Wrapper | `9.3.1` |
-| Java Toolchain / Bytecode | JDK `17` (CI) / `JavaVersion.VERSION_11` |
+| Java Toolchain / Bytecode | JDK `21` (CI & Robolectric SDK 36) / `JavaVersion.VERSION_11` |
 | SDK Android | `minSdk = 24`, `compileSdk = 36.1`, `targetSdk = 36` |
 | Application ID | `com.aistudio.servislab.mkrtxp` |
 | Backend & Auth | Firebase Firestore, Firebase Auth, Credential Manager |
@@ -75,7 +75,7 @@
 ## Cara Instalasi & Build Lokal
 
 ### Prasyarat
-- JDK 17+
+- JDK 21+ (wajib untuk AGP 9.1.1 & Robolectric SDK 36)
 - Android SDK Platform 36 & Build Tools terbaru
 - Koneksi internet untuk mengunduh dependencies Gradle saat build pertama
 
