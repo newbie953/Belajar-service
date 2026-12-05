@@ -30,7 +30,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -77,8 +76,12 @@ import com.example.ui.theme.ServisLabTheme
 import com.example.viewmodel.ServisLabViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 
 private data class TopLevelNavItem(
     val route: String,
@@ -126,6 +129,15 @@ private val topLevelDestinations = listOf(
     ),
 )
 
+private fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
+    trySend(currentUser)
+    val listener = FirebaseAuth.AuthStateListener { auth ->
+        trySend(auth.currentUser)
+    }
+    addAuthStateListener(listener)
+    awaitClose { removeAuthStateListener(listener) }
+}
+
 @Composable
 fun ServisLabApp() {
     val context = LocalContext.current
@@ -134,20 +146,23 @@ fun ServisLabApp() {
         initialValue = com.example.data.OfflineAndReminderPrefs()
     )
 
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    DisposableEffect(Unit) {
-        val listener = FirebaseAuth.AuthStateListener { auth ->
-            currentUser = auth.currentUser
+    val auth = remember { Firebase.auth }
+    val authFlow = remember(auth) { auth.authStateFlow() }
+    val observedUser by authFlow.collectAsStateWithLifecycle(initialValue = auth.currentUser)
+    var signedInFallbackUser by remember { mutableStateOf<FirebaseUser?>(null) }
+    LaunchedEffect(observedUser) {
+        if (observedUser == null && auth.currentUser == null) {
+            signedInFallbackUser = null
+        } else if (observedUser != null) {
+            signedInFallbackUser = observedUser
         }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
     ServisLabTheme(darkTheme = globalPrefs.darkThemeEnabled) {
-        val user = currentUser
+        val user = observedUser ?: signedInFallbackUser ?: auth.currentUser
         if (user == null) {
             AuthScreen(
-                onAuthSuccess = { currentUser = Firebase.auth.currentUser },
+                onAuthSuccess = { signedInFallbackUser = auth.currentUser },
             )
         } else {
             val uid = user.uid

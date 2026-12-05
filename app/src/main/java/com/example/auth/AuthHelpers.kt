@@ -3,6 +3,7 @@ package com.example.auth
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.util.Log
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,19 +34,31 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialInterruptedException
+import androidx.credentials.exceptions.GetCredentialProviderConfigurationException
+import androidx.credentials.exceptions.GetCredentialUnsupportedException
+import androidx.credentials.exceptions.NoCredentialException
 import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+
+private const val PLACEHOLDER_CLIENT_ID_PREFIX = "000000000000-placeholder"
 
 fun attemptAutoSignIn(
     context: Context,
@@ -53,14 +66,15 @@ fun attemptAutoSignIn(
     onAuthSuccess: () -> Unit,
     onUnauthenticated: () -> Unit,
     scope: CoroutineScope,
-) {
+): Job {
     if (Firebase.auth.currentUser != null) {
         onAuthSuccess()
-        return
+        return Job().apply { complete() }
     }
-    val clientId = resolveDefaultWebClientId(context) ?: run {
+    val clientId = resolveDefaultWebClientId(context)
+    if (clientId == null || clientId.startsWith(PLACEHOLDER_CLIENT_ID_PREFIX)) {
         onUnauthenticated()
-        return
+        return Job().apply { complete() }
     }
     val googleIdOption = GetGoogleIdOption.Builder()
         .setFilterByAuthorizedAccounts(true)
@@ -71,16 +85,29 @@ fun attemptAutoSignIn(
         .addCredentialOption(googleIdOption)
         .build()
 
-    scope.launch {
+    return scope.launch {
         try {
-            val cred = credentialManager.getCredential(context, request).credential
+            val requestContext = context.findActivity() ?: context
+            val cred = credentialManager.getCredential(requestContext, request).credential
             if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
-                Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
-                onAuthSuccess()
+                if (token.isNotBlank()) {
+                    val result = Firebase.auth
+                        .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
+                        .await()
+                    if (result.user != null || Firebase.auth.currentUser != null) {
+                        onAuthSuccess()
+                    } else {
+                        onUnauthenticated()
+                    }
+                } else {
+                    onUnauthenticated()
+                }
             } else {
                 onUnauthenticated()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             onUnauthenticated()
         }
@@ -92,6 +119,7 @@ fun GoogleSignInButton(
     onAuthSuccess: () -> Unit,
     onAuthError: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onBeforeClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -100,6 +128,7 @@ fun GoogleSignInButton(
 
     Button(
         onClick = {
+            onBeforeClick()
             isLoading = true
             onGoogleSignInClicked(
                 context = context,
@@ -113,7 +142,12 @@ fun GoogleSignInButton(
                     onAuthError(msg)
                 },
                 scope = scope,
-                onAuthCancelled = { isLoading = false },
+                onAuthCancelled = { msg ->
+                    isLoading = false
+                    if (!msg.isNullOrBlank()) {
+                        onAuthError(msg)
+                    }
+                },
             )
         },
         enabled = !isLoading,
@@ -152,12 +186,21 @@ fun onGoogleSignInClicked(
     onAuthSuccess: () -> Unit,
     onAuthError: (String) -> Unit,
     scope: CoroutineScope,
-    onAuthCancelled: () -> Unit = {},
+    onAuthCancelled: (String?) -> Unit = {},
 ) {
-    val clientId = resolveDefaultWebClientId(context) ?: run {
-        onAuthError("Konfigurasi Google Sign-In belum ditemukan.")
+    val clientId = resolveDefaultWebClientId(context)
+    if (clientId == null) {
+        onAuthError("Konfigurasi Google Sign-In (default_web_client_id) belum ditemukan.")
         return
     }
+    if (clientId.startsWith(PLACEHOLDER_CLIENT_ID_PREFIX)) {
+        onAuthError(
+            "Build APK ini masih memakai konfigurasi Firebase placeholder. " +
+                "Tambahkan app/google-services.json asli atau atur secret GOOGLE_SERVICES_JSON_BASE64 di GitHub sebelum build APK."
+        )
+        return
+    }
+
     val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
     val request = GetCredentialRequest.Builder()
         .addCredentialOption(signInOption)
@@ -165,24 +208,37 @@ fun onGoogleSignInClicked(
 
     scope.launch {
         try {
-            val activityContext = context as? Activity ?: run {
-                onAuthError("Konteks Activity tidak tersedia untuk masuk.")
+            val activityContext = context.findActivity() ?: run {
+                onAuthError("Konteks Activity tidak tersedia untuk membuka pemilihan akun Google.")
                 return@launch
             }
             val cred = credentialManager.getCredential(activityContext, request).credential
             if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
-                Firebase.auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
-                onAuthSuccess()
+                if (token.isBlank()) {
+                    onAuthError("Token ID Google kosong. Silakan coba pilih akun lagi.")
+                    return@launch
+                }
+                val result = Firebase.auth
+                    .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
+                    .await()
+                if (result.user != null || Firebase.auth.currentUser != null) {
+                    onAuthSuccess()
+                } else {
+                    onAuthError("Masuk berhasil di Google, tetapi sesi Firebase belum terbentuk. Silakan coba lagi.")
+                }
             } else {
-                onAuthError("Tipe kredensial tidak didukung.")
+                Log.w("Auth", "Unexpected credential type: ${cred::class.java.simpleName} (${cred.type})")
+                onAuthError("Tipe kredensial tidak didukung (${cred.type}).")
             }
         } catch (e: GetCredentialCancellationException) {
             Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            onAuthCancelled(formatCancellationMessage(e))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e("Auth", "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "Gagal masuk dengan Google.")
+            onAuthError(formatAuthErrorMessage(e))
         }
     }
 }
@@ -204,6 +260,51 @@ fun signOutUser(
             }
         }
     }
+}
+
+private fun formatCancellationMessage(e: GetCredentialCancellationException): String {
+    val raw = e.message.orEmpty()
+    val lower = raw.lowercase()
+    return when {
+        lower.contains("28444") || lower.contains("developer") || lower.contains("sha") || lower.contains("config") ->
+            "Otorisasi Google ditolak (konfigurasi OAuth / SHA-1 keystore tidak cocok dengan google-services.json)."
+        lower.contains("16:") || lower.contains("reauth") || lower.contains("sync") || lower.contains("matching") ->
+            "Akun Google gagal diverifikasi oleh Google Play Services ($raw). Pastikan SHA-1 APK cocok di Firebase dan koneksi internet aktif."
+        lower.contains("network") ->
+            "Koneksi internet bermasalah saat memverifikasi akun Google."
+        else ->
+            "Masuk dengan Google dibatalkan atau ditolak layanan Google Play. Jika Anda sudah memilih email tetapi gagal masuk, pastikan koneksi internet aktif dan SHA-1/google-services.json sesuai."
+    }
+}
+
+private fun formatAuthErrorMessage(e: Exception): String {
+    val raw = e.localizedMessage ?: e.message.orEmpty()
+    return when (e) {
+        is NoCredentialException ->
+            "Tidak ada akun Google yang siap digunakan di perangkat ini. Pastikan Anda sudah login akun Google di perangkat dan SHA-1 APK terdaftar di Firebase."
+        is GetCredentialProviderConfigurationException ->
+            "Layanan Credential Manager Google Play belum tersedia atau konfigurasi provider belum lengkap."
+        is GetCredentialUnsupportedException ->
+            "Perangkat atau versi Google Play Services belum mendukung Credential Manager."
+        is GetCredentialInterruptedException ->
+            "Proses masuk terganggu. Silakan ketuk Masuk dengan Google lagi."
+        is GoogleIdTokenParsingException ->
+            "Gagal membaca token ID Google dari perangkat."
+        is FirebaseNetworkException ->
+            "Gagal terhubung ke server Firebase. Periksa koneksi internet Anda."
+        is FirebaseAuthException ->
+            "Autentikasi Firebase gagal (${e.errorCode}): ${e.localizedMessage ?: raw}"
+        is GetCredentialException ->
+            "Gagal mengambil kredensial Google: ${raw.ifBlank { e::class.java.simpleName }}"
+        else ->
+            raw.ifBlank { "Gagal masuk dengan Google. Silakan coba lagi." }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @SuppressLint("DiscouragedApi")
