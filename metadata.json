@@ -1,0 +1,6 @@
+{
+  "name": "ServisLab",
+  "description": "Aplikasi pembelajaran service handphone interaktif dengan panduan diagnosa perangkat keras, simulasi perbaikan virtual, video tutorial, kuis, forum komunitas, mode offline, dan analitik progres.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">ServisLab</string>
+    <string name="tagline_auth">Akademi Teknisi Handphone Interaktif</string>
+    <string name="desc_auth">Pelajari diagnosa perangkat keras, simulasi perbaikan virtual, video tutorial interaktif, dan pantau progres belajarmu kapan saja.</string>
+    <string name="btn_sign_in_google">Masuk dengan Google</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_simulator">Simulasi</string>
+    <string name="nav_forum">Forum</string>
+    <string name="nav_analytics">Analitik</string>
+    <string name="nav_profile">Profil</string>
+    <string name="offline_mode_active">Mode Offline Aktif</string>
+    <string name="online_mode_active">Terhubung Cloud</string>
+    <string name="reminder_channel_name">Pengingat Belajar Harian</string>
+    <string name="reminder_channel_desc">Notifikasi pengingat harian untuk menjaga konsistensi belajar service handphone</string>
+    <string name="reminder_notif_title">Waktunya Latihan Servis HP!</string>
+    <string name="reminder_notif_body">Lanjutkan 1 modul atau uji keahlianmu di Simulasi Lab hari ini agar streak tetap terjaga.</string>
+</resources>

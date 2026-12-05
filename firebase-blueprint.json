@@ -1,0 +1,262 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pembelajar ServisLab termasuk XP, streak, modul selesai, simulasi selesai, dan lencana.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID Firebase Auth pemilik profil"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Nama tampilan teknisi"
+        },
+        "levelTitle": {
+          "type": "string",
+          "description": "Gelar level teknisi saat ini"
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total poin pengalaman belajar"
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Jumlah hari beruntun belajar"
+        },
+        "studyMinutes": {
+          "type": "integer",
+          "description": "Total estimasi menit belajar"
+        },
+        "completedModuleIds": {
+          "type": "array",
+          "description": "Daftar ID modul pembelajaran yang telah diselesaikan"
+        },
+        "completedSimIds": {
+          "type": "array",
+          "description": "Daftar ID skenario simulasi virtual yang telah diselesaikan"
+        },
+        "earnedBadgeIds": {
+          "type": "array",
+          "description": "Daftar ID lencana penghargaan yang diraih"
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "description": "Tanggal aktivitas belajar terakhir (YYYY-MM-DD)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan profil (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan profil terakhir (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "levelTitle",
+        "xp",
+        "streakDays",
+        "studyMinutes",
+        "completedModuleIds",
+        "completedSimIds",
+        "earnedBadgeIds",
+        "lastStudyDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Catatan riwayat pengerjaan kuis akhir modul pengguna.",
+      "type": "object",
+      "properties": {
+        "moduleId": {
+          "type": "string",
+          "description": "ID modul terkait"
+        },
+        "moduleTitle": {
+          "type": "string",
+          "description": "Judul modul terkait"
+        },
+        "score": {
+          "type": "integer",
+          "description": "Skor persentase kuis (0-100)"
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Jumlah jawaban benar"
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Jumlah total pertanyaan kuis"
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Durasi pengerjaan kuis dalam detik"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu penyelesaian kuis (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "moduleId",
+        "moduleTitle",
+        "score",
+        "correctCount",
+        "totalQuestions",
+        "durationSeconds",
+        "createdAt"
+      ]
+    },
+    "ForumPost": {
+      "title": "ForumPost",
+      "description": "Utas diskusi komunitas teknisi handphone.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "UID pembuat utas"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Nama pembuat utas"
+        },
+        "title": {
+          "type": "string",
+          "description": "Judul topik atau keluhan kerusakan"
+        },
+        "body": {
+          "type": "string",
+          "description": "Detail diagnosa atau pertanyaan"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Diagnosa", "Solder & IC", "LCD & Baterai", "Software/Baseband"],
+          "description": "Kategori topik forum"
+        },
+        "deviceModel": {
+          "type": "string",
+          "description": "Tipe atau seri handphone yang dibahas"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["community"],
+          "description": "Visibilitas utas di papan komunitas"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan utas (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan utas (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "title",
+        "body",
+        "category",
+        "deviceModel",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ForumReply": {
+      "title": "ForumReply",
+      "description": "Balasan solusi atau diskusi pada utas forum.",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "description": "ID utas induk"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "UID pembuat balasan"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Nama pembuat balasan"
+        },
+        "body": {
+          "type": "string",
+          "description": "Isi balasan teknis"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["community"],
+          "description": "Visibilitas balasan"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu balasan dikirim (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "postId",
+        "authorId",
+        "authorName",
+        "body",
+        "visibility",
+        "createdAt"
+      ]
+    },
+    "ForumLike": {
+      "title": "ForumLike",
+      "description": "Tanda suka/bermanfaat pengguna pada suatu utas forum.",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "description": "ID utas forum"
+        },
+        "userId": {
+          "type": "string",
+          "description": "UID pengguna yang menyukai"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu like diberikan (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": ["postId", "userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil dan ringkasan progres belajar per pengguna"
+    },
+    "/users/{userId}/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Riwayat pengerjaan kuis akhir modul per pengguna"
+    },
+    "/forum_posts/{postId}": {
+      "schema": { "$ref": "#/entities/ForumPost" },
+      "description": "Utas diskusi komunitas teknisi handphone"
+    },
+    "/forum_posts/{postId}/replies/{replyId}": {
+      "schema": { "$ref": "#/entities/ForumReply" },
+      "description": "Balasan komunitas pada utas forum"
+    },
+    "/forum_posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/ForumLike" },
+      "description": "Penanda bermanfaat per pengguna pada utas forum"
+    }
+  }
+}
