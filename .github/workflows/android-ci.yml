@@ -67,6 +67,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
 
       - name: Prepare CI environment & debug keystore
         run: |
@@ -83,18 +85,32 @@ jobs:
                 -dname "CN=Android Debug,O=Android,C=US"
             fi
           fi
-          chmod +x ./gradlew
+          if [ -f "gradle/wrapper/gradle-wrapper.jar" ] && [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            echo "GRADLE_CMD=./gradlew" >> "$GITHUB_ENV"
+          else
+            echo "GRADLE_CMD=gradle" >> "$GITHUB_ENV"
+          fi
 
       - name: Run unit & Robolectric tests
         run: |
-          ./gradlew :app:testDebugUnitTest \
+          set -o pipefail
+          if ! $GRADLE_CMD :app:testDebugUnitTest \
             --stacktrace --console=plain \
             -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
-            -Dorg.gradle.workers.max=2
+            -Dorg.gradle.workers.max=2 2>&1 | tee /tmp/ci-test.log; then
+            {
+              echo "### Unit Test Failure Summary"
+              echo '```text'
+              tail -n 80 /tmp/ci-test.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - name: Run Android Lint
         run: |
-          ./gradlew :app:lintDebug \
+          $GRADLE_CMD :app:lintDebug \
             --stacktrace --console=plain \
             -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
             -Dorg.gradle.workers.max=2
@@ -108,5 +124,6 @@ jobs:
             app/build/reports/tests/testDebugUnitTest/
             app/build/reports/lint-results-debug.html
             app/build/reports/lint-results-debug.xml
+            /tmp/ci-test.log
           if-no-files-found: ignore
           retention-days: 14

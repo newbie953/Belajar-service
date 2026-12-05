@@ -42,6 +42,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
 
       - name: Prepare CI environment & debug keystore
         run: |
@@ -58,27 +60,43 @@ jobs:
                 -dname "CN=Android Debug,O=Android,C=US"
             fi
           fi
-          chmod +x ./gradlew
+          if [ -f "gradle/wrapper/gradle-wrapper.jar" ] && [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            echo "GRADLE_CMD=./gradlew" >> "$GITHUB_ENV"
+          else
+            echo "GRADLE_CMD=gradle" >> "$GITHUB_ENV"
+          fi
 
       - name: Run tests before packaging APK
         run: |
-          ./gradlew :app:testDebugUnitTest \
+          set -o pipefail
+          if ! $GRADLE_CMD :app:testDebugUnitTest \
             --stacktrace --console=plain \
             -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
-            -Dorg.gradle.workers.max=2
+            -Dorg.gradle.workers.max=2 2>&1 | tee /tmp/apk-test.log; then
+            {
+              echo "### Unit Test Failure Summary"
+              echo '```text'
+              tail -n 80 /tmp/apk-test.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - name: Upload test report on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: debug-unit-test-report
-          path: app/build/reports/tests/testDebugUnitTest/
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            /tmp/apk-test.log
           if-no-files-found: ignore
           retention-days: 7
 
       - name: Build Debug APK
         run: |
-          ./gradlew :app:assembleDebug \
+          $GRADLE_CMD :app:assembleDebug \
             --stacktrace --console=plain \
             -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
             -Dorg.gradle.workers.max=2
@@ -126,6 +144,8 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
 
       - name: Check signing secrets and build Release APK
         env:
@@ -141,10 +161,15 @@ jobs:
           if [ ! -f ".env" ] && [ -f ".env.example" ]; then
             cp .env.example .env
           fi
-          chmod +x ./gradlew
+          if [ -f "gradle/wrapper/gradle-wrapper.jar" ] && [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+            GRADLE_CMD="./gradlew"
+          else
+            GRADLE_CMD="gradle"
+          fi
           echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/my-upload-key.jks"
           export KEYSTORE_PATH="$RUNNER_TEMP/my-upload-key.jks"
-          ./gradlew :app:assembleRelease \
+          $GRADLE_CMD :app:assembleRelease \
             --stacktrace --console=plain \
             -Dorg.gradle.jvmargs="-Xmx2560m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
             -Dorg.gradle.workers.max=2
