@@ -87,6 +87,7 @@ fun HomeScreen(
     onModuleClick: (String) -> Unit,
     onToggleDownload: (String) -> Unit,
     onOpenSimulator: () -> Unit,
+    onOpenNormalFlow: () -> Unit,
     onToggleOfflineMode: (Boolean) -> Unit,
 ) {
     var selectedDifficulty by remember { mutableStateOf<ModuleDifficulty?>(null) }
@@ -341,6 +342,61 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                         }
+                    }
+                }
+            }
+
+            // Quick-jump card for Normal Android Workflow: Pasang Baterai -> Menyala ke Menu Siap Pakai
+            item {
+                Card(
+                    onClick = onOpenNormalFlow,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.42f),
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            1.dp,
+                            SolderAmber.copy(alpha = 0.5f),
+                            RoundedCornerShape(16.dp),
+                        )
+                        .testTag("home_normal_flow_card"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = "SIMULASI ALUR KERJA NORMAL • 7 TAHAP",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SolderAmber,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "Alur HP Android Normal: Pasang Baterai -> Menu Siap Pakai",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = "Lihat proses berurutan dari pasang baterai, VPH_PWR, PWR_KEY, PMIC Buck/LDO, Bootloader, hingga menyala ke menu utama.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Icon(
+                            imageVector = Icons.Default.PlayCircle,
+                            contentDescription = "Buka Alur Kerja HP Android Normal",
+                            tint = SolderAmber,
+                            modifier = Modifier.size(32.dp),
+                        )
                     }
                 }
             }

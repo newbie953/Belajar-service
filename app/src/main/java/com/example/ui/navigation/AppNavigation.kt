@@ -61,6 +61,7 @@ import com.example.data.OfflinePreferencesRepository
 import com.example.data.local.ServisLabDatabase
 import com.example.model.UiState
 import com.example.ui.screens.AnalyticsScreen
+import com.example.ui.screens.AndroidNormalFlowScreen
 import com.example.ui.screens.ForumScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ModuleDetailScreen
@@ -286,6 +287,9 @@ private fun ServisLabMainShell(
                                 onOpenSimulator = {
                                     navigateTopLevel(Routes.ROUTE_SIMULATOR)
                                 },
+                                onOpenNormalFlow = {
+                                    navController.navigate(Routes.ROUTE_NORMAL_FLOW)
+                                },
                                 onToggleOfflineMode = { enabled ->
                                     viewModel.toggleOfflineMode(enabled)
                                 },
@@ -386,6 +390,17 @@ private fun ServisLabMainShell(
                                     },
                                 )
                             }
+                        }
+                        composable(Routes.ROUTE_NORMAL_FLOW) {
+                            AndroidNormalFlowScreen(
+                                onBack = { navController.popBackStack() },
+                                onOpenMultimeterModule = {
+                                    navController.navigate(Routes.moduleDetail("mod_multimeter"))
+                                },
+                                onOpenSimulator = {
+                                    navigateTopLevel(Routes.ROUTE_SIMULATOR)
+                                },
+                            )
                         }
                     }
                 }

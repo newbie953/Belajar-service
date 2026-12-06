@@ -25,4 +25,17 @@ class CurriculumDifficultyTest {
             assertTrue("Scenario ${scenario.id} must have a matching faulty target point", targetMatches == 1)
         }
     }
+
+    @Test
+    fun normalAndroidBootFlowCoversBatteryToReadyMenu() {
+        val stages = CurriculumCatalog.normalAndroidBootFlowStages
+        assertEquals(7, stages.size)
+        assertEquals("OFF_BATTERY", stages.first().phoneScreenState)
+        assertEquals("HOME_READY", stages.last().phoneScreenState)
+        stages.forEachIndexed { index, stage ->
+            assertEquals(index + 1, stage.stepNumber)
+            assertTrue(stage.currentDraw.isNotBlank())
+            assertTrue(stage.normalIndicator.isNotBlank())
+        }
+    }
 }
