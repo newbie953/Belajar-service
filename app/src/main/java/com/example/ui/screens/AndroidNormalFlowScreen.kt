@@ -135,7 +135,7 @@ fun AndroidNormalFlowScreen(
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    text = "Dengan memahami urutan kerja normal mulai dari pemasangan baterai (0.000A), pembentukan VPH_PWR, penekanan tombol power, kerja PMIC, booting SoC/OS hingga masuk menu utama, Anda bisa langsung menemukan titik kerusakan saat HP mati total atau bootloop.",
+                                    text = "Dengan memahami urutan kerja normal mulai dari pemasangan baterai (0.000A), kerja IC Charger, pembentukan VPH_PWR, penekanan tombol power, kerja PMIC, booting SoC/OS hingga masuk menu utama, Anda bisa langsung menemukan titik kerusakan saat HP mati total atau bootloop.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -144,7 +144,7 @@ fun AndroidNormalFlowScreen(
                     }
                 }
 
-                // Interactive 7-Stage Flow Simulator
+                // Interactive 8-Stage Flow Simulator
                 item {
                     AndroidPowerFlowSection(stages = stages)
                 }

@@ -8,7 +8,7 @@ enum class ModuleDifficulty(
     PEMULA(
         label = "Pemula",
         stageBadge = "TAHAP 1",
-        focusDescription = "Dasar multimeter, simbol skema, alur suplai VBUS/VBAT, dan sistem pengisian.",
+        focusDescription = "Alat dasar servis HP, kamus komponen & simbol skema, dasar multimeter, dan sistem pengisian.",
     ),
     MENENGAH(
         label = "Menengah",
@@ -172,4 +172,73 @@ data class BadgeDefinition(
     val description: String,
     val categoryLabel: String,
     val targetCount: Int,
+)
+
+data class ElectricalQuantitySpec(
+    val id: String,
+    val name: String,
+    val symbol: String,
+    val unit: String,
+    val summary: String,
+    val analogy: String,
+    val phoneExamples: String,
+    val howToMeasure: String,
+    val faultClue: String,
+)
+
+data class ComponentFunctionSpec(
+    val id: String,
+    val name: String,
+    val codePrefix: String,
+    val symbolType: SchematicSymbolType,
+    val unitOfValue: String,
+    val mainFunction: String,
+    val variantsInPhone: String,
+    val howToTest: String,
+    val commonPhoneFault: String,
+)
+
+enum class MeasurementCategory(val label: String) {
+    PASIF("Komponen Pasif"),
+    SEMIKONDUKTOR("Semikonduktor"),
+    MODUL_JALUR("Modul & Jalur PCB"),
+}
+
+data class MeasurementPrepStep(
+    val stepNumber: Int,
+    val title: String,
+    val detail: String,
+)
+
+data class ComponentMeasurementSpec(
+    val id: String,
+    val componentName: String,
+    val codePrefix: String,
+    val category: MeasurementCategory,
+    val symbolType: SchematicSymbolType,
+    val meterMode: String,
+    val probePlacement: String,
+    val normalResistance: String,
+    val faultyReading: String,
+    val normalMeterDisplay: String,
+    val faultyMeterDisplay: String,
+    val measurementSteps: String,
+)
+
+enum class ToolCategory(val label: String) {
+    BONGKAR_ESD("Bongkar & ESD"),
+    UKUR_DAYA("Alat Ukur & Daya"),
+    SOLDER_PANAS("Solder & Panas"),
+    BAHAN_PENDUKUNG("Bahan & Pendukung"),
+}
+
+data class BasicRepairToolSpec(
+    val id: String,
+    val name: String,
+    val category: ToolCategory,
+    val specBadge: String,
+    val priorityLabel: String,
+    val mainFunction: String,
+    val safeUsageTip: String,
+    val commonMistake: String,
 )

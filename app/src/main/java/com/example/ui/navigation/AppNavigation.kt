@@ -62,11 +62,15 @@ import com.example.data.local.ServisLabDatabase
 import com.example.model.UiState
 import com.example.ui.screens.AnalyticsScreen
 import com.example.ui.screens.AndroidNormalFlowScreen
+import com.example.ui.screens.BasicElectronicsScreen
+import com.example.ui.screens.BasicToolsScreen
+import com.example.ui.screens.ComponentMeasurementScreen
 import com.example.ui.screens.ForumScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ModuleDetailScreen
 import com.example.ui.screens.ProfileSettingsScreen
 import com.example.ui.screens.QuizScreen
+import com.example.ui.screens.SchematicDictionaryScreen
 import com.example.ui.screens.SimulatorScreen
 import com.example.ui.theme.ServisLabTheme
 import com.example.viewmodel.ServisLabViewModel
@@ -290,6 +294,18 @@ private fun ServisLabMainShell(
                                 onOpenNormalFlow = {
                                     navController.navigate(Routes.ROUTE_NORMAL_FLOW)
                                 },
+                                onOpenBasicElectronics = {
+                                    navController.navigate(Routes.ROUTE_BASIC_ELECTRONICS)
+                                },
+                                onOpenComponentMeasurement = {
+                                    navController.navigate(Routes.ROUTE_COMPONENT_MEASUREMENT)
+                                },
+                                onOpenSchematicDictionary = {
+                                    navController.navigate(Routes.ROUTE_SCHEMATIC_DICTIONARY)
+                                },
+                                onOpenBasicTools = {
+                                    navController.navigate(Routes.ROUTE_BASIC_TOOLS)
+                                },
                                 onToggleOfflineMode = { enabled ->
                                     viewModel.toggleOfflineMode(enabled)
                                 },
@@ -399,6 +415,50 @@ private fun ServisLabMainShell(
                                 },
                                 onOpenSimulator = {
                                     navigateTopLevel(Routes.ROUTE_SIMULATOR)
+                                },
+                            )
+                        }
+                        composable(Routes.ROUTE_BASIC_ELECTRONICS) {
+                            BasicElectronicsScreen(
+                                onBack = { navController.popBackStack() },
+                                onOpenSimulator = {
+                                    navigateTopLevel(Routes.ROUTE_SIMULATOR)
+                                },
+                                onOpenMeasurement = {
+                                    navController.navigate(Routes.ROUTE_COMPONENT_MEASUREMENT)
+                                },
+                            )
+                        }
+                        composable(Routes.ROUTE_COMPONENT_MEASUREMENT) {
+                            ComponentMeasurementScreen(
+                                onBack = { navController.popBackStack() },
+                                onOpenSimulator = {
+                                    navigateTopLevel(Routes.ROUTE_SIMULATOR)
+                                },
+                                onOpenBasicElectronics = {
+                                    navController.navigate(Routes.ROUTE_BASIC_ELECTRONICS)
+                                },
+                            )
+                        }
+                        composable(Routes.ROUTE_SCHEMATIC_DICTIONARY) {
+                            SchematicDictionaryScreen(
+                                onBack = { navController.popBackStack() },
+                                onOpenMeasurement = {
+                                    navController.navigate(Routes.ROUTE_COMPONENT_MEASUREMENT)
+                                },
+                                onOpenMultimeterModule = {
+                                    navController.navigate(Routes.moduleDetail("mod_multimeter"))
+                                },
+                            )
+                        }
+                        composable(Routes.ROUTE_BASIC_TOOLS) {
+                            BasicToolsScreen(
+                                onBack = { navController.popBackStack() },
+                                onOpenSimulator = {
+                                    navigateTopLevel(Routes.ROUTE_SIMULATOR)
+                                },
+                                onOpenSchematicDictionary = {
+                                    navController.navigate(Routes.ROUTE_SCHEMATIC_DICTIONARY)
                                 },
                             )
                         }

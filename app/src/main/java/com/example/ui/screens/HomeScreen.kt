@@ -31,9 +31,12 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.ElectricBolt
+import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -88,6 +91,10 @@ fun HomeScreen(
     onToggleDownload: (String) -> Unit,
     onOpenSimulator: () -> Unit,
     onOpenNormalFlow: () -> Unit,
+    onOpenBasicElectronics: () -> Unit,
+    onOpenComponentMeasurement: () -> Unit,
+    onOpenSchematicDictionary: () -> Unit,
+    onOpenBasicTools: () -> Unit,
     onToggleOfflineMode: (Boolean) -> Unit,
 ) {
     var selectedDifficulty by remember { mutableStateOf<ModuleDifficulty?>(null) }
@@ -373,7 +380,7 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
                             Text(
-                                text = "SIMULASI ALUR KERJA NORMAL • 7 TAHAP",
+                                text = "SIMULASI ALUR KERJA NORMAL • 8 TAHAP",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = SolderAmber,
                                 fontWeight = FontWeight.Bold,
@@ -385,7 +392,7 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = "Lihat proses berurutan dari pasang baterai, VPH_PWR, PWR_KEY, PMIC Buck/LDO, Bootloader, hingga menyala ke menu utama.",
+                                text = "Lihat proses berurutan dari pasang baterai, IC Charger, VPH_PWR, PWR_KEY, PMIC Buck/LDO, Bootloader, hingga menyala ke menu utama.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -401,22 +408,22 @@ fun HomeScreen(
                 }
             }
 
-            // Quick-jump card for Tahap Dasar: Komponen, Kode & Simbol Skema
+            // Quick-jump menu card for Arus, Tegangan, Resistansi & Kapasitor, Resistor, Dioda, Transistor
             item {
                 Card(
-                    onClick = { onModuleClick("mod_multimeter") },
+                    onClick = onOpenBasicElectronics,
                     colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                        containerColor = EmeraldPass.copy(alpha = 0.12f),
                     ),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .border(
                             1.dp,
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+                            EmeraldPass.copy(alpha = 0.5f),
                             RoundedCornerShape(16.dp),
                         )
-                        .testTag("home_schematic_guide_card"),
+                        .testTag("home_basic_electronics_card"),
                 ) {
                     Row(
                         modifier = Modifier.padding(14.dp),
@@ -428,28 +435,84 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
                             Text(
-                                text = "TAHAP DASAR • ALUR SUPLAI TEGANGAN & SIMBOL SKEMA",
+                                text = "MENU MATERI INTI • ARUS, TEGANGAN & KOMPONEN",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = EmeraldPass,
+                                fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "Alur Sistem Kerja Android & Kamus Simbol Skema",
+                                text = "Arus, Tegangan, Resistansi & Fungsi Komponen",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = "Pelajari sumber tegangan (VBUS/VBAT -> VPH_PWR -> PMIC -> CPU) serta kode komponen (R, C, L, D, U, Q, F, J, Y, TP).",
+                                text = "Pelajari Hukum Ohm interaktif serta fungsi, cara ukur, & gejala rusak Kapasitor, Resistor, Dioda, dan Transistor.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Spacer(modifier = Modifier.width(10.dp))
                         Icon(
-                            imageVector = Icons.Default.PlayCircle,
-                            contentDescription = "Buka Kamus Skema",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(30.dp),
+                            imageVector = Icons.Default.ElectricBolt,
+                            contentDescription = "Buka Materi Arus, Tegangan, Resistansi & Komponen",
+                            tint = EmeraldPass,
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
+            }
+
+            // Quick-jump menu card for Component Measurement & Normal Resistance Values
+            item {
+                Card(
+                    onClick = onOpenComponentMeasurement,
+                    colors = CardDefaults.cardColors(
+                        containerColor = ElectricCyan.copy(alpha = 0.12f),
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            1.dp,
+                            ElectricCyan.copy(alpha = 0.5f),
+                            RoundedCornerShape(16.dp),
+                        )
+                        .testTag("home_component_measurement_card"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = "PANDUAN MULTIMETER • NILAI RESISTANSI NORMAL",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = ElectricCyan,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "Pengukuran Komponen & Nilai Resistansi Normal",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = "SOP ukur komponen PCB + daftar nilai Ohm (Ω) normal vs rusak pada Resistor, Kapasitor, Koil, Fuse, Dioda, MOSFET & Speaker.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Icon(
+                            imageVector = Icons.Default.Speed,
+                            contentDescription = "Buka Materi Pengukuran Komponen & Nilai Normal",
+                            tint = ElectricCyan,
+                            modifier = Modifier.size(32.dp),
                         )
                     }
                 }
@@ -609,6 +672,14 @@ fun HomeScreen(
                                 totalCount = tierModules.size,
                             )
                         }
+                        if (diff == ModuleDifficulty.PEMULA) {
+                            item(key = "pemula_basic_tools") {
+                                BasicToolsPemulaCard(onClick = onOpenBasicTools)
+                            }
+                            item(key = "pemula_schematic_dictionary") {
+                                SchematicDictionaryPemulaCard(onClick = onOpenSchematicDictionary)
+                            }
+                        }
                         items(tierModules, key = { it.id }) { module ->
                             val isDone = completedModuleIds.contains(module.id)
                             val isDownloaded = offlinePrefs.downloadedModuleIds.contains(module.id)
@@ -631,6 +702,14 @@ fun HomeScreen(
                         totalCount = filteredModules.size,
                     )
                 }
+                if (activeDiff == ModuleDifficulty.PEMULA) {
+                    item(key = "pemula_basic_tools_filtered") {
+                        BasicToolsPemulaCard(onClick = onOpenBasicTools)
+                    }
+                    item(key = "pemula_schematic_dictionary_filtered") {
+                        SchematicDictionaryPemulaCard(onClick = onOpenSchematicDictionary)
+                    }
+                }
                 items(filteredModules, key = { it.id }) { module ->
                     val isDone = completedModuleIds.contains(module.id)
                     val isDownloaded = offlinePrefs.downloadedModuleIds.contains(module.id)
@@ -645,6 +724,156 @@ fun HomeScreen(
             }
 
             item { Spacer(modifier = Modifier.height(16.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun BasicToolsPemulaCard(
+    onClick: () -> Unit,
+) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f),
+        ),
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                1.dp,
+                ElectricCyan.copy(alpha = 0.48f),
+                RoundedCornerShape(18.dp),
+            )
+            .testTag("home_basic_tools_card"),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(ElectricCyan.copy(alpha = 0.16f))
+                    .border(1.dp, ElectricCyan.copy(alpha = 0.5f), RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Handyman,
+                    contentDescription = "Alat dasar servis HP Android",
+                    tint = ElectricCyan,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Surface(
+                    color = EmeraldPass.copy(alpha = 0.18f),
+                    shape = RoundedCornerShape(6.dp),
+                ) {
+                    Text(
+                        text = "PEMULA • TAHAP 1 • 12 ALAT WAJIB",
+                        fontFamily = TechMonoFontFamily,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = EmeraldPass,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                    )
+                }
+                Text(
+                    text = "Alat-Alat Dasar Service HP Android",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "Obeng presisi, spudger, pinset ESD, multimeter, DC power supply, blower, solder, fluks & IPA.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.PlayCircle,
+                contentDescription = "Buka Alat-Alat Dasar Service HP Android",
+                tint = ElectricCyan,
+                modifier = Modifier.size(30.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SchematicDictionaryPemulaCard(
+    onClick: () -> Unit,
+) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = EmeraldPass.copy(alpha = 0.12f),
+        ),
+        shape = RoundedCornerShape(18.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(
+                1.dp,
+                EmeraldPass.copy(alpha = 0.45f),
+                RoundedCornerShape(18.dp),
+            )
+            .testTag("home_schematic_guide_card"),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.img_smd_passive_macro_1796548204059),
+                contentDescription = "Contoh gambar komponen PCB HP",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, EmeraldPass.copy(alpha = 0.5f), RoundedCornerShape(12.dp)),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Surface(
+                    color = EmeraldPass.copy(alpha = 0.18f),
+                    shape = RoundedCornerShape(6.dp),
+                ) {
+                    Text(
+                        text = "PEMULA • KAMUS KOMPONEN & SKEMA",
+                        fontFamily = TechMonoFontFamily,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = EmeraldPass,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                    )
+                }
+                Text(
+                    text = "Kamus Komponen & Simbol Skema",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "Contoh gambar fisik PCB, kode huruf (R, C, L, D, U, Q, F, J, Y, TP), dan simbol skema.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.PlayCircle,
+                contentDescription = "Buka Kamus Komponen dan Simbol Skema",
+                tint = EmeraldPass,
+                modifier = Modifier.size(30.dp),
+            )
         }
     }
 }

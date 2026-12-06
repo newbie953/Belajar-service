@@ -665,6 +665,27 @@ private fun VirtualPhoneBootPreview(
                         )
                     }
                 }
+                "IC_CHARGER" -> {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Memory,
+                            contentDescription = "IC Charger aktif mengelola daya",
+                            tint = SolderAmber.copy(alpha = pulseProgress),
+                            modifier = Modifier.size(30.dp),
+                        )
+                        Text(
+                            text = "IC CHARGER\nU_CHG AKTIF",
+                            fontFamily = TechMonoFontFamily,
+                            fontSize = 10.sp,
+                            lineHeight = 12.sp,
+                            color = SolderAmber,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
                 "OFF_STANDBY" -> {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,

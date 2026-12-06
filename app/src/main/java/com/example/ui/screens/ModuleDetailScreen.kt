@@ -83,10 +83,10 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.model.InteractiveVideoChapter
 import com.example.model.LearningModule
-import com.example.model.SchematicComponentSpec
 import com.example.model.VideoHotspot
 import com.example.ui.components.AndroidPowerFlowSection
-import com.example.ui.components.SchematicSymbolBox
+import com.example.ui.components.PcbMacroPhotoGalleryCard
+import com.example.ui.components.SchematicComponentCard
 import com.example.ui.theme.ElectricCyan
 import com.example.ui.theme.EmeraldPass
 import com.example.ui.theme.SolderAmber
@@ -407,11 +407,15 @@ fun ModuleDetailScreen(
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
                             Text(
-                                text = "Kenali nama komponen, kode huruf standar skematik, contoh label PCB, dan simbol gambarnya sebelum membaca jalur mesin.",
+                                text = "Kenali contoh gambar fisik PCB, kode huruf standar skematik, dan simbol gambarnya sebelum membaca jalur mesin.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                    }
+
+                    item {
+                        PcbMacroPhotoGalleryCard()
                     }
 
                     items(module.schematicComponents, key = { it.codePrefix }) { comp ->
@@ -752,81 +756,6 @@ private fun InteractiveVideoTutorialCard(
                         label = { Text(chap.title, maxLines = 1) },
                     )
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SchematicComponentCard(
-    component: SchematicComponentSpec,
-) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                1.dp,
-                MaterialTheme.colorScheme.outlineVariant,
-                RoundedCornerShape(16.dp),
-            )
-            .testTag("schematic_comp_${component.codePrefix}"),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            SchematicSymbolBox(symbolType = component.symbolType)
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(6.dp),
-                    ) {
-                        Text(
-                            text = "KODE: ${component.codePrefix}",
-                            fontFamily = TechMonoFontFamily,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                        )
-                    }
-                    Text(
-                        text = component.exampleCode,
-                        fontFamily = TechMonoFontFamily,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = SolderAmber,
-                    )
-                }
-                Text(
-                    text = component.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "Fisik PCB: ${component.pcbAppearance}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = "Fungsi & Cek: ${component.functionAndCheck}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
             }
         }
     }

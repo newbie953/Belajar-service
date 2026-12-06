@@ -9,6 +9,10 @@ object Routes {
     const val ROUTE_MODULE_DETAIL = "module_detail/{moduleId}"
     const val ROUTE_QUIZ = "quiz/{moduleId}"
     const val ROUTE_NORMAL_FLOW = "normal_flow"
+    const val ROUTE_BASIC_ELECTRONICS = "basic_electronics"
+    const val ROUTE_COMPONENT_MEASUREMENT = "component_measurement"
+    const val ROUTE_SCHEMATIC_DICTIONARY = "schematic_dictionary"
+    const val ROUTE_BASIC_TOOLS = "basic_tools"
 
     fun moduleDetail(moduleId: String): String = "module_detail/$moduleId"
     fun quiz(moduleId: String): String = "quiz/$moduleId"
