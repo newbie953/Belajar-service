@@ -117,15 +117,19 @@ git checkout -b development
 git push -u origin development
 ```
 
-### Konfigurasi GitHub Secrets (Release APK & Firebase Opsional)
-Untuk mengaktifkan build **APK Release** bertanda tangan di GitHub Actions tanpa mengekspos keystore ke repository, tambahkan secrets berikut pada **Settings → Secrets and variables → Actions**:
-- `UPLOAD_KEYSTORE_BASE64`: Isi file keystore `.jks` yang di-encode Base64.
-- `STORE_PASSWORD`: Password keystore upload.
-- `KEY_PASSWORD`: Password alias key `upload`.
-- `GOOGLE_SERVICES_JSON_BASE64` *(opsional)*: Isi `app/google-services.json` yang di-encode Base64 (atau `GOOGLE_SERVICES_JSON` mentah) jika Anda memilih tidak men-commit `app/google-services.json` ke repository publik.
+### Konfigurasi GitHub Secrets (Firebase & Release APK)
+Agar **Masuk dengan Google** dan **APK Release** berjalan otomatis di GitHub Actions tanpa men-commit file rahasia ke repository, tambahkan secrets pada **Settings → Secrets and variables → Actions**:
+- `GOOGLE_SERVICES_JSON` *(wajib jika `app/google-services.json` tidak di-commit ke GitHub)*: Salin-tempel langsung seluruh isi file `app/google-services.json` asli dari project ini (atau gunakan `GOOGLE_SERVICES_JSON_BASE64` versi Base64).
+- `DEBUG_KEYSTORE_BASE64` *(opsional)*: Isi `debug.keystore.base64` agar SHA-1 debug APK selalu cocok dengan Firebase.
+- `UPLOAD_KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_PASSWORD` *(opsional untuk Release APK)*: Keystore upload `.jks` Base64 beserta password-nya.
+
+Untuk mengunggah secrets dari lokal secara otomatis via GitHub CLI (`gh`), jalankan:
+```bash
+bash scripts/setup-github-secrets.sh <owner/nama-repo>
+```
 
 > **Catatan Keamanan**: Jangan pernah melakukan commit file `.env`, `local.properties`, `*.jks`, atau token pribadi ke GitHub.
 
 ### GitHub Actions Workflows
 - `.github/workflows/android-ci.yml`: Otomatis menjalankan validasi struktur, pemeriksaan secret hygiene, unit test (`testDebugUnitTest`), dan Android Lint (`lintDebug`) pada branch `main` dan `development`.
-- `.github/workflows/android-apk.yml`: Otomatis membangun `app-debug.apk` (dan `app-release.apk` jika GitHub Secrets signing tersedia) lalu mengunggah file APK sebagai **GitHub Actions Artifact**.
+- `.github/workflows/android-apk.yml`: Otomatis memakai `app/google-services.json` (dari repo atau secret `GOOGLE_SERVICES_JSON`/`GOOGLE_SERVICES_JSON_BASE64`), membangun `app-debug.apk` (dan `app-release.apk` jika signing secrets tersedia), lalu mengunggah APK sebagai **GitHub Actions Artifact**.

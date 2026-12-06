@@ -67,16 +67,26 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
           if [ ! -f ".env" ] && [ -f ".env.example" ]; then
             cp .env.example .env
           fi
           if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
-            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '[:space:]' | base64 -d > app/google-services.json
+            python3 -m json.tool app/google-services.json > /dev/null
+            echo "Loaded app/google-services.json from GOOGLE_SERVICES_JSON_BASE64 secret."
           elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            python3 -m json.tool app/google-services.json > /dev/null
+            echo "Loaded app/google-services.json from GOOGLE_SERVICES_JSON secret."
           elif [ ! -f "app/google-services.json" ]; then
             echo "::warning::app/google-services.json not found in repo or GitHub Secrets; generating CI fallback config."
+            {
+              echo "### Konfigurasi Firebase Placeholder"
+              echo "Build APK ini memakai fallback \`google-services.json\` sehingga **Masuk dengan Google** tidak aktif."
+              echo "Tambahkan secret \`GOOGLE_SERVICES_JSON\` (isi file \`app/google-services.json\` asli) atau \`GOOGLE_SERVICES_JSON_BASE64\` di **Settings → Secrets and variables → Actions**."
+            } >> "$GITHUB_STEP_SUMMARY"
             cat <<'EOF' > app/google-services.json
           {
             "project_info": {
@@ -119,8 +129,10 @@ jobs:
           EOF
           fi
           if [ ! -f "debug.keystore" ]; then
-            if [ -f "debug.keystore.base64" ]; then
-              base64 -d debug.keystore.base64 > debug.keystore
+            if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+              printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > debug.keystore
+            elif [ -f "debug.keystore.base64" ]; then
+              tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
             else
               keytool -genkey -v -keystore debug.keystore \
                 -storepass android -alias androiddebugkey \
@@ -252,9 +264,14 @@ jobs:
             cp .env.example .env
           fi
           if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
-            echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > app/google-services.json
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '[:space:]' | base64 -d > app/google-services.json
+            python3 -m json.tool app/google-services.json > /dev/null
           elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            python3 -m json.tool app/google-services.json > /dev/null
+          elif [ ! -f "app/google-services.json" ]; then
+            echo "::error::app/google-services.json atau secret GOOGLE_SERVICES_JSON / GOOGLE_SERVICES_JSON_BASE64 wajib tersedia untuk build Release APK."
+            exit 1
           fi
           if [ -f "gradle/wrapper/gradle-wrapper.jar" ] && [ -f "./gradlew" ]; then
             chmod +x ./gradlew
@@ -262,7 +279,7 @@ jobs:
           else
             GRADLE_CMD="gradle"
           fi
-          echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/my-upload-key.jks"
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/my-upload-key.jks"
           export KEYSTORE_PATH="$RUNNER_TEMP/my-upload-key.jks"
           $GRADLE_CMD :app:assembleRelease \
             --stacktrace --console=plain \
