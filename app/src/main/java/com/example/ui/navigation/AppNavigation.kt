@@ -64,6 +64,7 @@ import com.example.ui.screens.AnalyticsScreen
 import com.example.ui.screens.AndroidNormalFlowScreen
 import com.example.ui.screens.BasicElectronicsScreen
 import com.example.ui.screens.BasicToolsScreen
+import com.example.ui.screens.BlockDiagramScreen
 import com.example.ui.screens.ComponentMeasurementScreen
 import com.example.ui.screens.ForumScreen
 import com.example.ui.screens.HomeScreen
@@ -72,6 +73,7 @@ import com.example.ui.screens.ProfileSettingsScreen
 import com.example.ui.screens.QuizScreen
 import com.example.ui.screens.SchematicDictionaryScreen
 import com.example.ui.screens.SimulatorScreen
+import com.example.ui.screens.WorkingVoltageScreen
 import com.example.ui.theme.ServisLabTheme
 import com.example.viewmodel.ServisLabViewModel
 
@@ -306,6 +308,12 @@ private fun ServisLabMainShell(
                                 onOpenBasicTools = {
                                     navController.navigate(Routes.ROUTE_BASIC_TOOLS)
                                 },
+                                onOpenWorkingVoltage = {
+                                    navController.navigate(Routes.ROUTE_WORKING_VOLTAGE)
+                                },
+                                onOpenBlockDiagram = {
+                                    navController.navigate(Routes.ROUTE_BLOCK_DIAGRAM)
+                                },
                                 onToggleOfflineMode = { enabled ->
                                     viewModel.toggleOfflineMode(enabled)
                                 },
@@ -416,6 +424,9 @@ private fun ServisLabMainShell(
                                 onOpenSimulator = {
                                     navigateTopLevel(Routes.ROUTE_SIMULATOR)
                                 },
+                                onOpenWorkingVoltage = {
+                                    navController.navigate(Routes.ROUTE_WORKING_VOLTAGE)
+                                },
                             )
                         }
                         composable(Routes.ROUTE_BASIC_ELECTRONICS) {
@@ -459,6 +470,28 @@ private fun ServisLabMainShell(
                                 },
                                 onOpenSchematicDictionary = {
                                     navController.navigate(Routes.ROUTE_SCHEMATIC_DICTIONARY)
+                                },
+                            )
+                        }
+                        composable(Routes.ROUTE_WORKING_VOLTAGE) {
+                            WorkingVoltageScreen(
+                                onBack = { navController.popBackStack() },
+                                onOpenNormalFlow = {
+                                    navController.navigate(Routes.ROUTE_NORMAL_FLOW)
+                                },
+                                onOpenMeasurement = {
+                                    navController.navigate(Routes.ROUTE_COMPONENT_MEASUREMENT)
+                                },
+                            )
+                        }
+                        composable(Routes.ROUTE_BLOCK_DIAGRAM) {
+                            BlockDiagramScreen(
+                                onBack = { navController.popBackStack() },
+                                onOpenNormalFlow = {
+                                    navController.navigate(Routes.ROUTE_NORMAL_FLOW)
+                                },
+                                onOpenWorkingVoltage = {
+                                    navController.navigate(Routes.ROUTE_WORKING_VOLTAGE)
                                 },
                             )
                         }

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ElectricBolt
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -44,6 +45,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.CurriculumCatalog
+import com.example.ui.components.AndroidBlockDiagramSection
 import com.example.ui.components.AndroidPowerFlowSection
 import com.example.ui.theme.ElectricCyan
 import com.example.ui.theme.EmeraldPass
@@ -56,6 +58,7 @@ fun AndroidNormalFlowScreen(
     onBack: () -> Unit,
     onOpenMultimeterModule: () -> Unit,
     onOpenSimulator: () -> Unit,
+    onOpenWorkingVoltage: () -> Unit,
 ) {
     val stages = CurriculumCatalog.normalAndroidBootFlowStages
 
@@ -147,6 +150,18 @@ fun AndroidNormalFlowScreen(
                 // Interactive 8-Stage Flow Simulator
                 item {
                     AndroidPowerFlowSection(stages = stages)
+                }
+
+                // Visual Interactive Block Diagram of Normal Android Architecture
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Gambar Block Diagram Arsitektur HP Android Normal",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        AndroidBlockDiagramSection()
+                    }
                 }
 
                 // Quick Reference Table of Current & Normal Milestones
@@ -255,6 +270,17 @@ fun AndroidNormalFlowScreen(
                                 text = "Praktikkan Diagnosa di Simulasi Lab",
                                 style = MaterialTheme.typography.titleSmall,
                             )
+                        }
+                        OutlinedButton(
+                            onClick = onOpenWorkingVoltage,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("normal_flow_open_working_voltage_button"),
+                        ) {
+                            Icon(imageVector = Icons.Default.ElectricBolt, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Pelajari Tegangan Syarat Kerja Blok IC")
                         }
                         OutlinedButton(
                             onClick = onOpenMultimeterModule,

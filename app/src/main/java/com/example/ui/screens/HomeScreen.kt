@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDone
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.filled.ElectricBolt
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.WifiOff
@@ -95,6 +97,8 @@ fun HomeScreen(
     onOpenComponentMeasurement: () -> Unit,
     onOpenSchematicDictionary: () -> Unit,
     onOpenBasicTools: () -> Unit,
+    onOpenWorkingVoltage: () -> Unit,
+    onOpenBlockDiagram: () -> Unit,
     onToggleOfflineMode: (Boolean) -> Unit,
 ) {
     var selectedDifficulty by remember { mutableStateOf<ModuleDifficulty?>(null) }
@@ -408,6 +412,61 @@ fun HomeScreen(
                 }
             }
 
+            // Quick-jump menu card for Alur Block Diagram HP Android Normal + Gambar Diagram
+            item {
+                Card(
+                    onClick = onOpenBlockDiagram,
+                    colors = CardDefaults.cardColors(
+                        containerColor = ElectricCyan.copy(alpha = 0.12f),
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            1.dp,
+                            ElectricCyan.copy(alpha = 0.5f),
+                            RoundedCornerShape(16.dp),
+                        )
+                        .testTag("home_block_diagram_card"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = "GAMBAR BLOCK DIAGRAM • 13 BLOK ARSITEKTUR",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = ElectricCyan,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "Alur Block Diagram HP Android Normal",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = "Gambar interaktif jalur USB-C, Baterai, IC Charger, VPH_PWR, PMIC, CPU/RAM/UFS, Layar, Audio & RF Antena.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Icon(
+                            imageVector = Icons.Default.AccountTree,
+                            contentDescription = "Buka Block Diagram HP Android Normal",
+                            tint = ElectricCyan,
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
+            }
+
             // Quick-jump menu card for Arus, Tegangan, Resistansi & Kapasitor, Resistor, Dioda, Transistor
             item {
                 Card(
@@ -512,6 +571,61 @@ fun HomeScreen(
                             imageVector = Icons.Default.Speed,
                             contentDescription = "Buka Materi Pengukuran Komponen & Nilai Normal",
                             tint = ElectricCyan,
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
+            }
+
+            // Quick-jump menu card for Penjelasan Tegangan Syarat Kerja
+            item {
+                Card(
+                    onClick = onOpenWorkingVoltage,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.48f),
+                            RoundedCornerShape(16.dp),
+                        )
+                        .testTag("home_working_voltage_card"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = "SYARAT KERJA IC & BLOK • VIN, EN, CLK, RST",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = "Penjelasan Tegangan Syarat Kerja",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = "Pahami tegangan wajib agar PMIC, CPU, Charger, UFS, LCD/AMOLED, Touchscreen, Sinyal & Kamera bekerja normal.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Icon(
+                            imageVector = Icons.Default.PowerSettingsNew,
+                            contentDescription = "Buka Penjelasan Tegangan Syarat Kerja",
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(32.dp),
                         )
                     }

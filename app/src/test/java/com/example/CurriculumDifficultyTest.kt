@@ -2,10 +2,14 @@ package com.example
 
 import com.example.data.BasicElectronicsCatalog
 import com.example.data.BasicToolsCatalog
+import com.example.data.BlockDiagramCatalog
 import com.example.data.CurriculumCatalog
 import com.example.data.SimulatorCatalog
+import com.example.data.WorkingVoltageCatalog
+import com.example.model.BlockDiagramDomain
 import com.example.model.ModuleDifficulty
 import com.example.model.ToolCategory
+import com.example.model.WorkingVoltageCategory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -83,6 +87,37 @@ class CurriculumDifficultyTest {
             assertTrue(tool.mainFunction.isNotBlank())
             assertTrue(tool.safeUsageTip.isNotBlank())
             assertTrue(tool.commonMistake.isNotBlank())
+        }
+    }
+
+    @Test
+    fun workingVoltageCatalogCoversPillarsAndAllBlocks() {
+        assertEquals(4, WorkingVoltageCatalog.fourPillars.size)
+        assertTrue(WorkingVoltageCatalog.diagnosticOrderTips.size >= 4)
+        val blocks = WorkingVoltageCatalog.blockSpecs
+        assertEquals(WorkingVoltageCategory.entries.toSet(), blocks.map { it.category }.toSet())
+        blocks.forEach { block ->
+            assertTrue(block.requiredRails.isNotBlank())
+            assertTrue(block.enableAndClock.isNotBlank())
+            assertTrue(block.expectedOutput.isNotBlank())
+            assertTrue(block.howToCheck.isNotBlank())
+            assertTrue(block.missingSymptom.isNotBlank())
+        }
+    }
+
+    @Test
+    fun blockDiagramCatalogCoversArchitectureAndSteps() {
+        val nodes = BlockDiagramCatalog.nodes
+        assertEquals(BlockDiagramDomain.entries.toSet(), nodes.map { it.domain }.toSet())
+        val nodeIds = nodes.map { it.id }.toSet()
+        assertTrue(nodeIds.containsAll(listOf("blk_usb", "blk_charger", "blk_battery", "blk_pmic", "blk_cpu", "blk_ram", "blk_ufs")))
+
+        val steps = BlockDiagramCatalog.flowSteps
+        assertEquals(7, steps.size)
+        steps.forEachIndexed { idx, step ->
+            assertEquals(idx + 1, step.stepNumber)
+            assertTrue(step.highlightedNodeIds.isNotEmpty())
+            assertTrue(nodeIds.containsAll(step.highlightedNodeIds))
         }
     }
 }

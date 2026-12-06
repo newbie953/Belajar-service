@@ -242,3 +242,54 @@ data class BasicRepairToolSpec(
     val safeUsageTip: String,
     val commonMistake: String,
 )
+
+enum class WorkingVoltageCategory(val label: String) {
+    DAYA_BOOT("Daya & Booting"),
+    LAYAR_TOUCH("Layar & Touch"),
+    SINYAL_AUDIO_CAM("Sinyal, Audio & Kamera"),
+}
+
+data class WorkingVoltagePillar(
+    val code: String,
+    val title: String,
+    val summary: String,
+    val phoneExample: String,
+)
+
+data class BlockWorkingVoltageSpec(
+    val id: String,
+    val blockName: String,
+    val category: WorkingVoltageCategory,
+    val requiredRails: String,
+    val enableAndClock: String,
+    val expectedOutput: String,
+    val howToCheck: String,
+    val missingSymptom: String,
+)
+
+enum class BlockDiagramDomain(val label: String) {
+    POWER_INPUT("Sumber Daya & Charger"),
+    POWER_MANAGEMENT("Distribusi & PMIC"),
+    CORE_COMPUTING("CPU, RAM & Storage"),
+    PERIPHERALS_RF("Layar, Kamera, Audio & RF"),
+}
+
+data class BlockDiagramNodeSpec(
+    val id: String,
+    val shortTitle: String,
+    val subtitle: String,
+    val domain: BlockDiagramDomain,
+    val voltageIn: String,
+    val voltageOrSignalOut: String,
+    val connectedBlocks: String,
+    val normalRole: String,
+    val faultClue: String,
+)
+
+data class BlockDiagramFlowStep(
+    val stepNumber: Int,
+    val title: String,
+    val pathSummary: String,
+    val highlightedNodeIds: Set<String>,
+    val explanation: String,
+)
