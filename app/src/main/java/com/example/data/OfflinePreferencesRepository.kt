@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,7 @@ private val Context.servisLabDataStore: DataStore<Preferences> by preferencesDat
 )
 
 data class OfflineAndReminderPrefs(
+    val technicianName: String = "Teknisi ServisLab",
     val offlineModeEnabled: Boolean = false,
     val downloadedModuleIds: Set<String> = emptySet(),
     val localCompletedModules: Set<String> = emptySet(),
@@ -31,6 +33,7 @@ class OfflinePreferencesRepository(context: Context) {
     private val dataStore = context.applicationContext.servisLabDataStore
 
     private object Keys {
+        val TECHNICIAN_NAME = stringPreferencesKey("technician_name")
         val OFFLINE_MODE = booleanPreferencesKey("offline_mode_enabled")
         val DOWNLOADED_MODULES = stringSetPreferencesKey("downloaded_module_ids")
         val LOCAL_COMPLETED_MODULES = stringSetPreferencesKey("local_completed_modules")
@@ -44,6 +47,7 @@ class OfflinePreferencesRepository(context: Context) {
 
     val preferences: Flow<OfflineAndReminderPrefs> = dataStore.data.map { prefs ->
         OfflineAndReminderPrefs(
+            technicianName = prefs[Keys.TECHNICIAN_NAME]?.takeIf { it.isNotBlank() } ?: "Teknisi ServisLab",
             offlineModeEnabled = prefs[Keys.OFFLINE_MODE] ?: false,
             downloadedModuleIds = prefs[Keys.DOWNLOADED_MODULES] ?: emptySet(),
             localCompletedModules = prefs[Keys.LOCAL_COMPLETED_MODULES] ?: emptySet(),
@@ -54,6 +58,11 @@ class OfflinePreferencesRepository(context: Context) {
             reminderMinute = prefs[Keys.REMINDER_MINUTE] ?: 0,
             darkThemeEnabled = prefs[Keys.DARK_THEME] ?: true,
         )
+    }
+
+    suspend fun setTechnicianName(name: String) {
+        val clean = name.trim().ifBlank { "Teknisi ServisLab" }.take(60)
+        dataStore.edit { it[Keys.TECHNICIAN_NAME] = clean }
     }
 
     suspend fun setOfflineMode(enabled: Boolean) {

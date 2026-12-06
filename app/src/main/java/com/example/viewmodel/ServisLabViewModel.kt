@@ -22,7 +22,6 @@ import com.example.model.UiState
 import com.example.model.UserProfile
 import com.example.model.QuizAttempt
 import com.example.notifications.DailyReminderScheduler
-import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -114,13 +113,9 @@ class ServisLabViewModel(
                 )
             }
             .catch { error ->
-                val firestoreError = generateSequence(error) { it.cause }
-                    .filterIsInstance<FirebaseFirestoreException>()
-                    .firstOrNull()
-                if (firestoreError == null && error is CancellationException) throw error
-                val root = firestoreError ?: error
-                Log.w(TAG, "Error observing profile", root)
-                emit(UiState.Error(root.message ?: "Gagal memuat profil belajar"))
+                if (error is CancellationException) throw error
+                Log.w(TAG, "Error observing profile", error)
+                emit(UiState.Error(error.message ?: "Gagal memuat profil belajar"))
             }
             .stateIn(
                 scope = viewModelScope,
@@ -132,13 +127,9 @@ class ServisLabViewModel(
         learningRepository.observeQuizAttempts(currentUserId)
             .map<List<QuizAttempt>, UiState<List<QuizAttempt>>> { UiState.Success(it) }
             .catch { error ->
-                val firestoreError = generateSequence(error) { it.cause }
-                    .filterIsInstance<FirebaseFirestoreException>()
-                    .firstOrNull()
-                if (firestoreError == null && error is CancellationException) throw error
-                val root = firestoreError ?: error
-                Log.w(TAG, "Error observing quiz attempts", root)
-                emit(UiState.Error(root.message ?: "Gagal memuat riwayat kuis"))
+                if (error is CancellationException) throw error
+                Log.w(TAG, "Error observing quiz attempts", error)
+                emit(UiState.Error(error.message ?: "Gagal memuat riwayat kuis"))
             }
             .stateIn(
                 scope = viewModelScope,
@@ -150,13 +141,9 @@ class ServisLabViewModel(
         forumRepository.observeCommunityPosts()
             .map<List<ForumPost>, UiState<List<ForumPost>>> { UiState.Success(it) }
             .catch { error ->
-                val firestoreError = generateSequence(error) { it.cause }
-                    .filterIsInstance<FirebaseFirestoreException>()
-                    .firstOrNull()
-                if (firestoreError == null && error is CancellationException) throw error
-                val root = firestoreError ?: error
-                Log.w(TAG, "Error observing forum posts", root)
-                emit(UiState.Error(root.message ?: "Gagal memuat forum komunitas"))
+                if (error is CancellationException) throw error
+                Log.w(TAG, "Error observing forum posts", error)
+                emit(UiState.Error(error.message ?: "Gagal memuat catatan kasus"))
             }
             .stateIn(
                 scope = viewModelScope,
@@ -175,13 +162,9 @@ class ServisLabViewModel(
                 forumRepository.observeReplies(postId)
                     .map<List<ForumReply>, UiState<List<ForumReply>>> { UiState.Success(it) }
                     .catch { error ->
-                        val firestoreError = generateSequence(error) { it.cause }
-                            .filterIsInstance<FirebaseFirestoreException>()
-                            .firstOrNull()
-                        if (firestoreError == null && error is CancellationException) throw error
-                        val root = firestoreError ?: error
-                        Log.w(TAG, "Error observing replies", root)
-                        emit(UiState.Error(root.message ?: "Gagal memuat balasan"))
+                        if (error is CancellationException) throw error
+                        Log.w(TAG, "Error observing replies", error)
+                        emit(UiState.Error(error.message ?: "Gagal memuat balasan"))
                     }
             }
         }.stateIn(
@@ -197,10 +180,7 @@ class ServisLabViewModel(
             } else {
                 forumRepository.observeLikes(postId)
                     .catch { error ->
-                        val firestoreError = generateSequence(error) { it.cause }
-                            .filterIsInstance<FirebaseFirestoreException>()
-                            .firstOrNull()
-                        if (firestoreError == null && error is CancellationException) throw error
+                        if (error is CancellationException) throw error
                         emit(emptyList())
                     }
             }
@@ -294,6 +274,16 @@ class ServisLabViewModel(
     init {
         viewModelScope.launch {
             learningRepository.ensureUserProfile(userDisplayName)
+            forumRepository.ensureStarterCases()
+        }
+    }
+
+    fun updateTechnicianName(name: String) {
+        viewModelScope.launch {
+            val clean = name.trim().ifBlank { "Teknisi ServisLab" }.take(60)
+            offlinePrefsRepository.setTechnicianName(clean)
+            learningRepository.updateDisplayName(clean)
+            _actionBanner.value = "Nama teknisi diperbarui menjadi \"$clean\"."
         }
     }
 
@@ -453,12 +443,13 @@ class ServisLabViewModel(
         onDone: (Boolean, String?) -> Unit,
     ) {
         viewModelScope.launch {
+            val author = offlinePrefs.value.technicianName.ifBlank { userDisplayName }
             val res = forumRepository.createPost(
                 title = title,
                 body = body,
                 category = category,
                 deviceModel = deviceModel,
-                authorName = userDisplayName,
+                authorName = author,
             )
             res.onSuccess {
                 offlinePrefsRepository.addLocalBadges(listOf("badge_community_helper"))
@@ -481,10 +472,11 @@ class ServisLabViewModel(
         onDone: (Boolean, String?) -> Unit,
     ) {
         viewModelScope.launch {
+            val author = offlinePrefs.value.technicianName.ifBlank { userDisplayName }
             val res = forumRepository.addReply(
                 postId = postId,
                 body = body,
-                authorName = userDisplayName,
+                authorName = author,
             )
             res.onSuccess {
                 offlinePrefsRepository.addLocalBadges(listOf("badge_community_helper"))

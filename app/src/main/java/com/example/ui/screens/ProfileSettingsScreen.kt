@@ -23,13 +23,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -40,8 +41,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,7 +68,6 @@ import com.example.ui.theme.TechMonoFontFamily
 @Composable
 fun ProfileSettingsScreen(
     userName: String,
-    userEmail: String?,
     levelTitle: String,
     modules: List<LearningModule>,
     offlinePrefs: OfflineAndReminderPrefs,
@@ -75,12 +77,14 @@ fun ProfileSettingsScreen(
     onUpdateReminder: (enabled: Boolean, hour: Int, minute: Int) -> Unit,
     onSendTestReminder: () -> Unit,
     onToggleDarkTheme: (Boolean) -> Unit,
-    onSignOut: () -> Unit,
+    onUpdateTechnicianName: (String) -> Unit,
 ) {
     val context = LocalContext.current
     var selectedHour by remember(offlinePrefs.reminderHour) { mutableIntStateOf(offlinePrefs.reminderHour) }
     var selectedMinute by remember(offlinePrefs.reminderMinute) { mutableIntStateOf(offlinePrefs.reminderMinute) }
     var permissionDeniedNote by remember { mutableStateOf(false) }
+    var showEditNameDialog by remember { mutableStateOf(false) }
+    var draftName by remember(userName) { mutableStateOf(userName) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -158,22 +162,25 @@ fun ProfileSettingsScreen(
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
-                                text = "${userEmail ?: "Akun Google"} • $levelTitle",
+                                text = "Profil Lokal • $levelTitle",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         OutlinedButton(
-                            onClick = onSignOut,
-                            modifier = Modifier.testTag("sign_out_button"),
+                            onClick = {
+                                draftName = userName
+                                showEditNameDialog = true
+                            },
+                            modifier = Modifier.testTag("edit_profile_name_button"),
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Logout,
+                                imageVector = Icons.Default.Edit,
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Keluar")
+                            Text("Ubah Nama")
                         }
                     }
                 }
@@ -439,5 +446,39 @@ fun ProfileSettingsScreen(
 
             item { Spacer(modifier = Modifier.height(16.dp)) }
         }
+    }
+
+    if (showEditNameDialog) {
+        AlertDialog(
+            onDismissRequest = { showEditNameDialog = false },
+            title = { Text("Ubah Nama Teknisi") },
+            text = {
+                OutlinedTextField(
+                    value = draftName,
+                    onValueChange = { draftName = it },
+                    label = { Text("Nama Tampilan") },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("edit_profile_name_input"),
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onUpdateTechnicianName(draftName)
+                        showEditNameDialog = false
+                    },
+                    modifier = Modifier.testTag("save_profile_name_button"),
+                ) {
+                    Text("Simpan")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditNameDialog = false }) {
+                    Text("Batal")
+                }
+            },
+        )
     }
 }

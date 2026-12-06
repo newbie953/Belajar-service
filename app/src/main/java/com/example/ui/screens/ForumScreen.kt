@@ -67,6 +67,7 @@ import com.example.model.ForumReply
 import com.example.model.UiState
 import com.example.ui.theme.SolderAmber
 import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 @Composable
@@ -145,9 +146,9 @@ fun ForumScreen(
                         )
                         Text(
                             text = if (isEffectiveOffline) {
-                                "Mode Offline: menampilkan cache diskusi tersimpan. Utas baru akan tersinkronisasi saat online."
+                                "Mode Offline aktif: seluruh catatan kasus & diskusi tersimpan aman di perangkat."
                             } else {
-                                "Tanya diagnosa kerusakan, jalur skema, dan berbagi solusi antar teknisi."
+                                "Catatan kasus servis, analisa jalur skema, dan referensi troubleshooting teknisi."
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -300,10 +301,10 @@ private fun ForumPostCard(
     post: ForumPost,
     onClick: () -> Unit,
 ) {
-    val dateStr = remember(post.createdAt) {
-        post.createdAt?.toDate()?.let {
-            SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()).format(it)
-        } ?: "Baru saja"
+    val dateStr = remember(post.createdAtMillis) {
+        if (post.createdAtMillis > 0L) {
+            SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()).format(Date(post.createdAtMillis))
+        } else "Baru saja"
     }
 
     Card(

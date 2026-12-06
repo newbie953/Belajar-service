@@ -32,18 +32,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -57,13 +52,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.R
-import com.example.auth.AuthScreen
-import com.example.auth.signOutUser
 import com.example.data.CurriculumCatalog
 import com.example.data.ForumRepository
 import com.example.data.LearningRepository
 import com.example.data.NetworkStatusMonitor
+import com.example.data.OfflineAndReminderPrefs
 import com.example.data.OfflinePreferencesRepository
+import com.example.data.local.ServisLabDatabase
 import com.example.model.UiState
 import com.example.ui.screens.AnalyticsScreen
 import com.example.ui.screens.ForumScreen
@@ -74,14 +69,6 @@ import com.example.ui.screens.QuizScreen
 import com.example.ui.screens.SimulatorScreen
 import com.example.ui.theme.ServisLabTheme
 import com.example.viewmodel.ServisLabViewModel
-import com.google.firebase.Firebase
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.auth
-import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 
 private data class TopLevelNavItem(
     val route: String,
@@ -129,64 +116,28 @@ private val topLevelDestinations = listOf(
     ),
 )
 
-private fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
-    trySend(currentUser)
-    val listener = FirebaseAuth.AuthStateListener { auth ->
-        trySend(auth.currentUser)
-    }
-    addAuthStateListener(listener)
-    awaitClose { removeAuthStateListener(listener) }
-}
-
 @Composable
 fun ServisLabApp() {
     val context = LocalContext.current
     val prefsRepo = remember(context) { OfflinePreferencesRepository(context) }
     val globalPrefs by prefsRepo.preferences.collectAsStateWithLifecycle(
-        initialValue = com.example.data.OfflineAndReminderPrefs()
+        initialValue = OfflineAndReminderPrefs()
     )
 
-    val auth = remember { Firebase.auth }
-    val authFlow = remember(auth) { auth.authStateFlow() }
-    val observedUser by authFlow.collectAsStateWithLifecycle(initialValue = auth.currentUser)
-    var signedInFallbackUser by remember { mutableStateOf<FirebaseUser?>(null) }
-    LaunchedEffect(observedUser) {
-        if (observedUser == null && auth.currentUser == null) {
-            signedInFallbackUser = null
-        } else if (observedUser != null) {
-            signedInFallbackUser = observedUser
-        }
-    }
-
     ServisLabTheme(darkTheme = globalPrefs.darkThemeEnabled) {
-        val user = observedUser ?: signedInFallbackUser ?: auth.currentUser
-        if (user == null) {
-            AuthScreen(
-                onAuthSuccess = { signedInFallbackUser = auth.currentUser },
-            )
-        } else {
-            val uid = user.uid
-            val displayName = user.displayName ?: user.email?.substringBefore("@") ?: "Teknisi ServisLab"
-            key(uid) {
-                AuthenticatedAppShell(
-                    currentUserId = uid,
-                    userDisplayName = displayName,
-                    userEmail = user.email,
-                )
-            }
-        }
+        ServisLabMainShell(
+            currentUserId = LearningRepository.LOCAL_USER_ID,
+            userDisplayName = globalPrefs.technicianName,
+        )
     }
 }
 
 @Composable
-private fun AuthenticatedAppShell(
+private fun ServisLabMainShell(
     currentUserId: String,
     userDisplayName: String,
-    userEmail: String?,
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
 
     val viewModel: ServisLabViewModel = viewModel(
         key = currentUserId,
@@ -195,11 +146,10 @@ private fun AuthenticatedAppShell(
                 val app = checkNotNull(this[APPLICATION_KEY]) {
                     "APPLICATION_KEY missing from CreationExtras"
                 }
-                val databaseId = app.getString(R.string.firestore_database_id)
-                val db = FirebaseFirestore.getInstance(databaseId)
+                val dao = ServisLabDatabase.getInstance(app).servisLabDao()
                 ServisLabViewModel(
-                    learningRepository = LearningRepository(db),
-                    forumRepository = ForumRepository(db),
+                    learningRepository = LearningRepository(dao),
+                    forumRepository = ForumRepository(dao, currentUserId),
                     offlinePrefsRepository = OfflinePreferencesRepository(app),
                     networkMonitor = NetworkStatusMonitor(app),
                     currentUserId = currentUserId,
@@ -385,7 +335,6 @@ private fun AuthenticatedAppShell(
                         composable(Routes.ROUTE_PROFILE) {
                             ProfileSettingsScreen(
                                 userName = userDisplayName,
-                                userEmail = userEmail,
                                 levelTitle = analytics.levelTitle,
                                 modules = viewModel.modules,
                                 offlinePrefs = offlinePrefs,
@@ -397,9 +346,7 @@ private fun AuthenticatedAppShell(
                                 },
                                 onSendTestReminder = { viewModel.sendTestReminder(context) },
                                 onToggleDarkTheme = { viewModel.toggleDarkTheme(it) },
-                                onSignOut = {
-                                    signOutUser(credentialManager, scope)
-                                },
+                                onUpdateTechnicianName = { viewModel.updateTechnicianName(it) },
                             )
                         }
 
