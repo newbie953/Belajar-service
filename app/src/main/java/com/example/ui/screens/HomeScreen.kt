@@ -439,19 +439,19 @@ fun HomeScreen(
                             verticalArrangement = Arrangement.spacedBy(3.dp),
                         ) {
                             Text(
-                                text = "GAMBAR BLOCK DIAGRAM • 13 BLOK ARSITEKTUR",
+                                text = "GAMBAR BLOCK DIAGRAM • 14 BLOK & SKEMA KOMPONEN",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = ElectricCyan,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "Alur Block Diagram HP Android Normal",
+                                text = "Alur Block Diagram & Jalur Komponen Detail",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                text = "Gambar interaktif jalur USB-C, Baterai, IC Charger, VPH_PWR, PMIC, CPU/RAM/UFS, Layar, Audio & RF Antena.",
+                                text = "Lengkap dari Port USB-C, Dioda TVS, Kapasitor, IC OVP, Charger, Koil hingga LCD, Signal, Wi-Fi/BT, Audio & titik ukurnya.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

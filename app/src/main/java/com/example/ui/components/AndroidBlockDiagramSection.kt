@@ -31,7 +31,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ElectricBolt
+import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -72,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.example.data.BlockDiagramCatalog
+import com.example.data.DetailedBlockSchematicsCatalog
 import com.example.model.BlockDiagramDomain
 import com.example.model.BlockDiagramNodeSpec
 import com.example.ui.theme.CrimsonShort
@@ -98,8 +101,9 @@ private val diagramCoordinates: Map<String, NodePosition> = mapOf(
     "blk_display" to NodePosition(0.18f, 0.72f),
     "blk_touch" to NodePosition(0.50f, 0.72f),
     "blk_camera" to NodePosition(0.82f, 0.72f),
-    "blk_audio" to NodePosition(0.29f, 0.91f),
-    "blk_rf" to NodePosition(0.71f, 0.91f),
+    "blk_audio" to NodePosition(0.18f, 0.91f),
+    "blk_wifi_bt" to NodePosition(0.50f, 0.91f),
+    "blk_rf" to NodePosition(0.82f, 0.91f),
 )
 
 private enum class BusKind {
@@ -129,6 +133,7 @@ private val diagramEdges: List<DiagramEdge> = listOf(
     DiagramEdge("blk_cpu", "blk_touch", BusKind.DATA_CONTROL, bidirectional = true),
     DiagramEdge("blk_cpu", "blk_camera", BusKind.DATA_CONTROL, bidirectional = true),
     DiagramEdge("blk_cpu", "blk_audio", BusKind.DATA_CONTROL, bidirectional = true),
+    DiagramEdge("blk_cpu", "blk_wifi_bt", BusKind.DATA_CONTROL, bidirectional = true),
     DiagramEdge("blk_cpu", "blk_rf", BusKind.DATA_CONTROL, bidirectional = true),
 )
 
@@ -136,6 +141,7 @@ private val diagramEdges: List<DiagramEdge> = listOf(
 @Composable
 fun AndroidBlockDiagramSection(
     modifier: Modifier = Modifier,
+    onOpenDetailedSchematic: ((String) -> Unit)? = null,
 ) {
     val nodes = BlockDiagramCatalog.nodes
     val steps = BlockDiagramCatalog.flowSteps
@@ -278,12 +284,13 @@ fun AndroidBlockDiagramSection(
                 ) {
                     val containerW = maxWidth
                     val containerH = maxHeight
-                    val cardW = min(containerW * 0.295f, 134.dp)
+                    val cardW = min(containerW * 0.28f, 130.dp)
                     val cardH = 54.dp
 
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val w = size.width
                         val h = size.height
+                        val cardHalfW = cardW.toPx() / 2f
 
                         // Subtle schematic blueprint grid
                         val gridColor = Color(0xFF0F1D32)
@@ -302,8 +309,8 @@ fun AndroidBlockDiagramSection(
                         // VPH_PWR Outer Primary Distribution Bus Trunk (Charger -> PMIC, Display, Audio, RF)
                         val chargerPt = Offset(w * 0.50f, h * 0.10f)
                         val vphBusY = h * 0.205f
-                        val leftTrunkX = w * 0.035f
-                        val rightTrunkX = w * 0.965f
+                        val leftTrunkX = w * 0.02f
+                        val rightTrunkX = w * 0.98f
                         val vphLit = activeStep.highlightedNodeIds.contains("blk_charger") &&
                             activeStep.highlightedNodeIds.size > 2
                         val vphColor = if (vphLit) SolderAmber.copy(alpha = pulseAlpha) else SolderAmber.copy(alpha = 0.45f)
@@ -315,14 +322,14 @@ fun AndroidBlockDiagramSection(
                         drawLine(vphColor, Offset(leftTrunkX, vphBusY), Offset(rightTrunkX, vphBusY), strokeWidth = vphWidth)
                         // Left trunk down to Display & Audio PA
                         val dispPt = Offset(w * 0.18f, h * 0.72f)
-                        val audioPt = Offset(w * 0.29f, h * 0.91f)
+                        val audioPt = Offset(w * 0.18f, h * 0.91f)
                         drawLine(vphColor, Offset(leftTrunkX, vphBusY), Offset(leftTrunkX, audioPt.y), strokeWidth = vphWidth)
-                        drawArrowLine(vphColor, Offset(leftTrunkX, dispPt.y), Offset(dispPt.x - 42f, dispPt.y), vphWidth)
-                        drawArrowLine(vphColor, Offset(leftTrunkX, audioPt.y), Offset(audioPt.x - 42f, audioPt.y), vphWidth)
+                        drawArrowLine(vphColor, Offset(leftTrunkX, dispPt.y), Offset(dispPt.x - cardHalfW, dispPt.y), vphWidth)
+                        drawArrowLine(vphColor, Offset(leftTrunkX, audioPt.y), Offset(audioPt.x - cardHalfW, audioPt.y), vphWidth)
                         // Right trunk down to RF PA
-                        val rfPt = Offset(w * 0.71f, h * 0.91f)
+                        val rfPt = Offset(w * 0.82f, h * 0.91f)
                         drawLine(vphColor, Offset(rightTrunkX, vphBusY), Offset(rightTrunkX, rfPt.y), strokeWidth = vphWidth)
-                        drawArrowLine(vphColor, Offset(rightTrunkX, rfPt.y), Offset(rfPt.x + 42f, rfPt.y), vphWidth)
+                        drawArrowLine(vphColor, Offset(rightTrunkX, rfPt.y), Offset(rfPt.x + cardHalfW, rfPt.y), vphWidth)
 
                         // Node-to-Node Connections
                         diagramEdges.forEach { edge ->
@@ -563,7 +570,12 @@ fun AndroidBlockDiagramSection(
         }
 
         // Selected Block Node Inspector Card
-        SelectedBlockInspectorCard(node = selectedNode)
+        BlockDetailExplanationCard(
+            node = selectedNode,
+            badgePrefix = "INSPEKSI BLOK",
+            onOpenDetailedSchematic = onOpenDetailedSchematic,
+            modifier = Modifier.testTag("diagram_selected_inspector"),
+        )
     }
 }
 
@@ -600,21 +612,26 @@ private fun LegendDotChip(color: Color, label: String) {
 }
 
 @Composable
-private fun SelectedBlockInspectorCard(node: BlockDiagramNodeSpec) {
+fun BlockDetailExplanationCard(
+    node: BlockDiagramNodeSpec,
+    modifier: Modifier = Modifier,
+    badgePrefix: String = "PENJELASAN BLOK",
+    onOpenDetailedSchematic: ((String) -> Unit)? = null,
+) {
     val accent = domainColor(node.domain)
+    val detailedSpec = DetailedBlockSchematicsCatalog.findByBlockId(node.id)
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, accent.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
-            .testTag("diagram_selected_inspector"),
+            .border(1.dp, accent.copy(alpha = 0.5f), RoundedCornerShape(16.dp)),
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -628,7 +645,7 @@ private fun SelectedBlockInspectorCard(node: BlockDiagramNodeSpec) {
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "INSPEKSI BLOK: ${node.domain.label.uppercase()}",
+                        text = "$badgePrefix: ${node.domain.label.uppercase()}",
                         fontFamily = TechMonoFontFamily,
                         style = MaterialTheme.typography.labelSmall,
                         color = accent,
@@ -680,6 +697,82 @@ private fun SelectedBlockInspectorCard(node: BlockDiagramNodeSpec) {
                 }
             }
 
+            // Volt Syarat Kerja
+            Surface(
+                color = SolderAmber.copy(alpha = 0.09f),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, SolderAmber.copy(alpha = 0.30f)),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(10.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = SolderAmber,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .size(15.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "VOLT SYARAT KERJA:",
+                            fontFamily = TechMonoFontFamily,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = SolderAmber,
+                        )
+                        Text(
+                            text = node.workingVoltageReq,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+
+            // Titik Poin Pengetesan (Test Point)
+            Surface(
+                color = EmeraldPass.copy(alpha = 0.09f),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, EmeraldPass.copy(alpha = 0.30f)),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(10.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.GpsFixed,
+                        contentDescription = null,
+                        tint = EmeraldPass,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .size(15.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "TITIK POIN PENGETESAN (TEST POINT):",
+                            fontFamily = TechMonoFontFamily,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = EmeraldPass,
+                        )
+                        Text(
+                            text = node.testPointsGuide,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
+
             Text(
                 text = "Fungsi Normal: ${node.normalRole}",
                 style = MaterialTheme.typography.bodySmall,
@@ -711,6 +804,18 @@ private fun SelectedBlockInspectorCard(node: BlockDiagramNodeSpec) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
+                }
+            }
+
+            if (detailedSpec != null && onOpenDetailedSchematic != null) {
+                OutlinedButton(
+                    onClick = { onOpenDetailedSchematic(node.id) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .testTag("open_detailed_schematic_${node.id}"),
+                ) {
+                    Text("Bedah Jalur Komponen Detail (${detailedSpec.components.size} Titik)")
                 }
             }
         }

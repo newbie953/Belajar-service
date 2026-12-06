@@ -4,10 +4,12 @@ import com.example.data.BasicElectronicsCatalog
 import com.example.data.BasicToolsCatalog
 import com.example.data.BlockDiagramCatalog
 import com.example.data.CurriculumCatalog
+import com.example.data.DetailedBlockSchematicsCatalog
 import com.example.data.SimulatorCatalog
 import com.example.data.WorkingVoltageCatalog
 import com.example.model.BlockDiagramDomain
 import com.example.model.ModuleDifficulty
+import com.example.model.SchematicPartKind
 import com.example.model.ToolCategory
 import com.example.model.WorkingVoltageCategory
 import org.junit.Assert.assertEquals
@@ -108,9 +110,30 @@ class CurriculumDifficultyTest {
     @Test
     fun blockDiagramCatalogCoversArchitectureAndSteps() {
         val nodes = BlockDiagramCatalog.nodes
+        assertEquals(14, nodes.size)
         assertEquals(BlockDiagramDomain.entries.toSet(), nodes.map { it.domain }.toSet())
         val nodeIds = nodes.map { it.id }.toSet()
-        assertTrue(nodeIds.containsAll(listOf("blk_usb", "blk_charger", "blk_battery", "blk_pmic", "blk_cpu", "blk_ram", "blk_ufs")))
+        assertTrue(
+            nodeIds.containsAll(
+                listOf(
+                    "blk_usb",
+                    "blk_charger",
+                    "blk_battery",
+                    "blk_pmic",
+                    "blk_cpu",
+                    "blk_ram",
+                    "blk_ufs",
+                    "blk_display",
+                    "blk_audio",
+                    "blk_wifi_bt",
+                    "blk_rf",
+                ),
+            ),
+        )
+        nodes.forEach { node ->
+            assertTrue("Node ${node.id} must have workingVoltageReq", node.workingVoltageReq.isNotBlank())
+            assertTrue("Node ${node.id} must have testPointsGuide", node.testPointsGuide.isNotBlank())
+        }
 
         val steps = BlockDiagramCatalog.flowSteps
         assertEquals(7, steps.size)
@@ -119,5 +142,42 @@ class CurriculumDifficultyTest {
             assertTrue(step.highlightedNodeIds.isNotEmpty())
             assertTrue(nodeIds.containsAll(step.highlightedNodeIds))
         }
+    }
+
+    @Test
+    fun detailedBlockSchematicsCoverComponentChains() {
+        val schematics = DetailedBlockSchematicsCatalog.schematics
+        assertEquals(6, schematics.size)
+        val validNodeIds = BlockDiagramCatalog.nodes.map { it.id }.toSet()
+
+        schematics.forEach { spec ->
+            assertTrue("Detailed schematic ${spec.blockId} must match a diagram block", spec.blockId in validNodeIds)
+            assertTrue("Detailed schematic ${spec.blockId} should have >= 7 components", spec.components.size >= 7)
+            spec.components.forEach { comp ->
+                assertTrue(comp.designator.isNotBlank())
+                assertTrue(comp.name.isNotBlank())
+                assertTrue(comp.workingVoltage.isNotBlank())
+                assertTrue(comp.measurementCheck.isNotBlank())
+                assertTrue(comp.roleInPath.isNotBlank())
+                assertTrue(comp.faultImpact.isNotBlank())
+            }
+        }
+
+        val charger = DetailedBlockSchematicsCatalog.findByBlockId("blk_charger")
+        requireNotNull(charger)
+        assertEquals("chg_usb_port", charger.components.first().id)
+        val chargerKinds = charger.components.map { it.partKind }.toSet()
+        assertTrue(
+            chargerKinds.containsAll(
+                listOf(
+                    SchematicPartKind.PORT_CONNECTOR,
+                    SchematicPartKind.DIODE_TVS_ESD,
+                    SchematicPartKind.CAPACITOR,
+                    SchematicPartKind.IC_CHIP,
+                    SchematicPartKind.COIL_INDUCTOR,
+                    SchematicPartKind.RESISTOR_SENSE,
+                ),
+            ),
+        )
     }
 }

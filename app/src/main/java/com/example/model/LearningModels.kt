@@ -281,6 +281,8 @@ data class BlockDiagramNodeSpec(
     val domain: BlockDiagramDomain,
     val voltageIn: String,
     val voltageOrSignalOut: String,
+    val workingVoltageReq: String,
+    val testPointsGuide: String,
     val connectedBlocks: String,
     val normalRole: String,
     val faultClue: String,
@@ -292,4 +294,44 @@ data class BlockDiagramFlowStep(
     val pathSummary: String,
     val highlightedNodeIds: Set<String>,
     val explanation: String,
+)
+
+enum class SchematicPartKind(val label: String) {
+    PORT_CONNECTOR("Port / Soket"),
+    DIODE_TVS_ESD("Dioda TVS / ESD"),
+    DIODE_SCHOTTKY("Dioda Penyearah"),
+    CAPACITOR("Kapasitor (C)"),
+    RESISTOR_SENSE("Resistor / R-Sense"),
+    COIL_INDUCTOR("Koil / Lilitan (L)"),
+    IC_CHIP("IC / Regulator"),
+    FUSE_EMI("Fuse / Filter EMI"),
+    CRYSTAL_XTAL("Kristal (XTAL)"),
+}
+
+enum class CircuitTopology(val shortBadge: String, val label: String) {
+    IN_LINE("SERI", "Seri di Jalur Utama (In-Line)"),
+    SHUNT_TO_GND("PARALEL GND", "Paralel ke Ground (Shunt)"),
+    IC_AUXILIARY("PENDUKUNG IC", "Pin Pendukung / Switching IC"),
+}
+
+data class DetailedBlockComponentNode(
+    val id: String,
+    val designator: String,
+    val name: String,
+    val partKind: SchematicPartKind,
+    val topology: CircuitTopology,
+    val railLabel: String,
+    val workingVoltage: String,
+    val measurementCheck: String,
+    val roleInPath: String,
+    val faultImpact: String,
+)
+
+data class DetailedBlockSchematicSpec(
+    val blockId: String,
+    val shortTabLabel: String,
+    val title: String,
+    val routeSummary: String,
+    val overviewNote: String,
+    val components: List<DetailedBlockComponentNode>,
 )
