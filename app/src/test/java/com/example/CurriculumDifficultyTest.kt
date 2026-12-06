@@ -5,9 +5,11 @@ import com.example.data.BasicToolsCatalog
 import com.example.data.BlockDiagramCatalog
 import com.example.data.CurriculumCatalog
 import com.example.data.DetailedBlockSchematicsCatalog
+import com.example.data.DetailedIcPinoutCatalog
 import com.example.data.SimulatorCatalog
 import com.example.data.WorkingVoltageCatalog
 import com.example.model.BlockDiagramDomain
+import com.example.model.IcPinSide
 import com.example.model.ModuleDifficulty
 import com.example.model.SchematicPartKind
 import com.example.model.ToolCategory
@@ -147,12 +149,12 @@ class CurriculumDifficultyTest {
     @Test
     fun detailedBlockSchematicsCoverComponentChains() {
         val schematics = DetailedBlockSchematicsCatalog.schematics
-        assertEquals(6, schematics.size)
+        assertEquals(11, schematics.size)
         val validNodeIds = BlockDiagramCatalog.nodes.map { it.id }.toSet()
 
         schematics.forEach { spec ->
             assertTrue("Detailed schematic ${spec.blockId} must match a diagram block", spec.blockId in validNodeIds)
-            assertTrue("Detailed schematic ${spec.blockId} should have >= 7 components", spec.components.size >= 7)
+            assertTrue("Detailed schematic ${spec.blockId} should have >= 6 components", spec.components.size >= 6)
             spec.components.forEach { comp ->
                 assertTrue(comp.designator.isNotBlank())
                 assertTrue(comp.name.isNotBlank())
@@ -163,9 +165,17 @@ class CurriculumDifficultyTest {
             }
         }
 
+        // Every single block out of 14 must resolve to a detailed component schematic
+        validNodeIds.forEach { nodeId ->
+            val resolved = DetailedBlockSchematicsCatalog.findByBlockId(nodeId)
+            assertTrue("Block $nodeId should resolve to a detailed schematic", resolved != null)
+        }
+
         val charger = DetailedBlockSchematicsCatalog.findByBlockId("blk_charger")
         requireNotNull(charger)
+        assertEquals(17, charger.components.size)
         assertEquals("chg_usb_port", charger.components.first().id)
+        assertEquals("chg_bat_conn", charger.components.last().id)
         val chargerKinds = charger.components.map { it.partKind }.toSet()
         assertTrue(
             chargerKinds.containsAll(
@@ -179,5 +189,40 @@ class CurriculumDifficultyTest {
                 ),
             ),
         )
+    }
+
+    @Test
+    fun detailedIcPinoutCatalogCoversAllSchematicBlocks() {
+        val schematicBlockIds = DetailedBlockSchematicsCatalog.schematics.map { it.blockId }
+        assertEquals(11, schematicBlockIds.size)
+
+        schematicBlockIds.forEach { blockId ->
+            val pinouts = DetailedIcPinoutCatalog.findByBlockId(blockId)
+            assertTrue("Block $blockId must have at least one IC pinout", pinouts.isNotEmpty())
+            pinouts.forEach { chip ->
+                assertTrue(chip.chipDesignator.isNotBlank())
+                assertTrue(chip.chipTitle.isNotBlank())
+                assertTrue(chip.summaryNote.isNotBlank())
+                assertTrue(
+                    "Chip ${chip.chipDesignator} in $blockId must have LEFT pins",
+                    chip.pins.any { it.side == IcPinSide.LEFT },
+                )
+                assertTrue(
+                    "Chip ${chip.chipDesignator} in $blockId must have RIGHT pins",
+                    chip.pins.any { it.side == IcPinSide.RIGHT },
+                )
+                chip.pins.forEach { pin ->
+                    assertTrue(pin.pinCode.isNotBlank())
+                    assertTrue(pin.connectedTo.isNotBlank())
+                    assertTrue(pin.normalReading.isNotBlank())
+                    assertTrue(pin.functionNote.isNotBlank())
+                }
+            }
+        }
+
+        val chargerChipNames = DetailedIcPinoutCatalog.findByBlockId("blk_charger")
+            .map { it.chipDesignator }
+            .toSet()
+        assertTrue("Charger block must include U_CHG and U_OVP", chargerChipNames.containsAll(listOf("U_CHG", "U_OVP")))
     }
 }

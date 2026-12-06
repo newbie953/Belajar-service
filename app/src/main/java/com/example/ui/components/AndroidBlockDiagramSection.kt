@@ -809,7 +809,7 @@ fun BlockDetailExplanationCard(
 
             if (detailedSpec != null && onOpenDetailedSchematic != null) {
                 OutlinedButton(
-                    onClick = { onOpenDetailedSchematic(node.id) },
+                    onClick = { onOpenDetailedSchematic(detailedSpec.blockId) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .minimumInteractiveComponentSize()

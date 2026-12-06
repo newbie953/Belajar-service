@@ -203,7 +203,7 @@ fun BlockDiagramScreen(
                             color = SolderAmber,
                         )
                         Text(
-                            text = "Pilih blok untuk menelusuri urutan komponen nyata di jalur PCB (Port, Fuse, Dioda TVS/Schottky, Kapasitor Paralel/Seri, Koil, Resistor & IC) beserta syarat kerja dan titik ukurnya.",
+                            text = "Pilih blok (Charger, PMIC, CPU, RAM, UFS, LCD, Touch, Kamera, Signal RF, Wi-Fi/BT, Audio) untuk menelusuri komponen dari awalan fungsi hingga akhir fungsi lengkap dengan gambar alur perkaki IC, volt syarat kerja, & titik ukurnya.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

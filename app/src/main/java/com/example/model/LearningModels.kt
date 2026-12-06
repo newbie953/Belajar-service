@@ -335,3 +335,32 @@ data class DetailedBlockSchematicSpec(
     val overviewNote: String,
     val components: List<DetailedBlockComponentNode>,
 )
+
+enum class IcPinSide {
+    LEFT,
+    RIGHT,
+}
+
+enum class IcPinRole(val label: String) {
+    POWER_IN("Daya Masuk"),
+    CONTROL_CLK("Kontrol / Clock / I2C"),
+    SIGNAL_OUT("Keluaran / Switching"),
+    GROUND("Ground (GND)"),
+}
+
+data class IcPinSpec(
+    val pinCode: String,
+    val side: IcPinSide,
+    val role: IcPinRole,
+    val connectedTo: String,
+    val normalReading: String,
+    val functionNote: String,
+)
+
+data class DetailedIcPinoutSpec(
+    val blockId: String,
+    val chipDesignator: String,
+    val chipTitle: String,
+    val summaryNote: String,
+    val pins: List<IcPinSpec>,
+)
