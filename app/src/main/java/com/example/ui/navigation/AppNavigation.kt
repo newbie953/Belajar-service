@@ -67,6 +67,7 @@ import com.example.ui.screens.BasicToolsScreen
 import com.example.ui.screens.BlockDiagramScreen
 import com.example.ui.screens.ComponentMeasurementScreen
 import com.example.ui.screens.ForumScreen
+import com.example.ui.screens.HardwareMenuScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ModuleDetailScreen
 import com.example.ui.screens.ProfileSettingsScreen
@@ -287,26 +288,17 @@ private fun ServisLabMainShell(
                                 onModuleClick = { moduleId ->
                                     navController.navigate(Routes.moduleDetail(moduleId))
                                 },
-                                onToggleDownload = { moduleId ->
-                                    viewModel.toggleModuleOfflineDownload(moduleId)
-                                },
                                 onOpenSimulator = {
                                     navigateTopLevel(Routes.ROUTE_SIMULATOR)
+                                },
+                                onOpenHardwareMenu = {
+                                    navController.navigate(Routes.ROUTE_HARDWARE_MENU)
                                 },
                                 onOpenNormalFlow = {
                                     navController.navigate(Routes.ROUTE_NORMAL_FLOW)
                                 },
-                                onOpenBasicElectronics = {
-                                    navController.navigate(Routes.ROUTE_BASIC_ELECTRONICS)
-                                },
                                 onOpenComponentMeasurement = {
                                     navController.navigate(Routes.ROUTE_COMPONENT_MEASUREMENT)
-                                },
-                                onOpenSchematicDictionary = {
-                                    navController.navigate(Routes.ROUTE_SCHEMATIC_DICTIONARY)
-                                },
-                                onOpenBasicTools = {
-                                    navController.navigate(Routes.ROUTE_BASIC_TOOLS)
                                 },
                                 onOpenWorkingVoltage = {
                                     navController.navigate(Routes.ROUTE_WORKING_VOLTAGE)
@@ -492,6 +484,38 @@ private fun ServisLabMainShell(
                                 },
                                 onOpenWorkingVoltage = {
                                     navController.navigate(Routes.ROUTE_WORKING_VOLTAGE)
+                                },
+                            )
+                        }
+                        composable(Routes.ROUTE_HARDWARE_MENU) {
+                            HardwareMenuScreen(
+                                modules = viewModel.modules,
+                                completedModuleIds = completedModules,
+                                downloadedModuleIds = offlinePrefs.downloadedModuleIds,
+                                onBack = { navController.popBackStack() },
+                                onModuleClick = { moduleId ->
+                                    navController.navigate(Routes.moduleDetail(moduleId))
+                                },
+                                onToggleDownload = { moduleId ->
+                                    viewModel.toggleModuleOfflineDownload(moduleId)
+                                },
+                                onOpenBasicTools = {
+                                    navController.navigate(Routes.ROUTE_BASIC_TOOLS)
+                                },
+                                onOpenBasicElectronics = {
+                                    navController.navigate(Routes.ROUTE_BASIC_ELECTRONICS)
+                                },
+                                onOpenSchematicDictionary = {
+                                    navController.navigate(Routes.ROUTE_SCHEMATIC_DICTIONARY)
+                                },
+                                onOpenComponentMeasurement = {
+                                    navController.navigate(Routes.ROUTE_COMPONENT_MEASUREMENT)
+                                },
+                                onOpenWorkingVoltage = {
+                                    navController.navigate(Routes.ROUTE_WORKING_VOLTAGE)
+                                },
+                                onOpenBlockDiagram = {
+                                    navController.navigate(Routes.ROUTE_BLOCK_DIAGRAM)
                                 },
                             )
                         }

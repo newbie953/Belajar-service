@@ -178,7 +178,7 @@ fun SchematicDictionaryScreen(
                                     shape = RoundedCornerShape(6.dp),
                                 ) {
                                     Text(
-                                        text = "KATEGORI PEMULA • TAHAP 1",
+                                        text = "KATEGORI PEMULA • DASAR 2 • KAMUS SIMBOL & PCB",
                                         fontFamily = TechMonoFontFamily,
                                         style = MaterialTheme.typography.labelSmall,
                                         color = EmeraldPass,

@@ -15,6 +15,7 @@ object Routes {
     const val ROUTE_BASIC_TOOLS = "basic_tools"
     const val ROUTE_WORKING_VOLTAGE = "working_voltage"
     const val ROUTE_BLOCK_DIAGRAM = "block_diagram"
+    const val ROUTE_HARDWARE_MENU = "hardware_menu"
 
     fun moduleDetail(moduleId: String): String = "module_detail/$moduleId"
     fun quiz(moduleId: String): String = "quiz/$moduleId"
