@@ -364,3 +364,37 @@ data class DetailedIcPinoutSpec(
     val summaryNote: String,
     val pins: List<IcPinSpec>,
 )
+
+data class SchematicReadingRule(
+    val id: String,
+    val stepNumber: Int,
+    val badge: String,
+    val title: String,
+    val schematicSyntaxExample: String,
+    val explanation: String,
+    val technicianTrap: String,
+)
+
+enum class SchematicNetCategory(val label: String) {
+    POWER("Jalur Daya"),
+    CONTROL("Kontrol & Reset"),
+    DATA_BUS("Komunikasi Data"),
+    SPECIAL("Tanda Khusus"),
+}
+
+data class SchematicNetCodeSpec(
+    val code: String,
+    val meaning: String,
+    val category: SchematicNetCategory,
+    val typicalVoltage: String,
+    val readingTip: String,
+)
+
+data class SchematicTraceQuestion(
+    val id: String,
+    val prompt: String,
+    val options: List<String>,
+    val correctIndex: Int,
+    val explanation: String,
+)
+

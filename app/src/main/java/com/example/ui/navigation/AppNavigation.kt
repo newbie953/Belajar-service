@@ -73,6 +73,7 @@ import com.example.ui.screens.ModuleDetailScreen
 import com.example.ui.screens.ProfileSettingsScreen
 import com.example.ui.screens.QuizScreen
 import com.example.ui.screens.SchematicDictionaryScreen
+import com.example.ui.screens.SchematicReadingScreen
 import com.example.ui.screens.SimulatorScreen
 import com.example.ui.screens.WorkingVoltageScreen
 import com.example.ui.theme.ServisLabTheme
@@ -508,11 +509,25 @@ private fun ServisLabMainShell(
                                 onOpenSchematicDictionary = {
                                     navController.navigate(Routes.ROUTE_SCHEMATIC_DICTIONARY)
                                 },
+                                onOpenSchematicReading = {
+                                    navController.navigate(Routes.ROUTE_SCHEMATIC_READING)
+                                },
                                 onOpenComponentMeasurement = {
                                     navController.navigate(Routes.ROUTE_COMPONENT_MEASUREMENT)
                                 },
                                 onOpenWorkingVoltage = {
                                     navController.navigate(Routes.ROUTE_WORKING_VOLTAGE)
+                                },
+                                onOpenBlockDiagram = {
+                                    navController.navigate(Routes.ROUTE_BLOCK_DIAGRAM)
+                                },
+                            )
+                        }
+                        composable(Routes.ROUTE_SCHEMATIC_READING) {
+                            SchematicReadingScreen(
+                                onBack = { navController.popBackStack() },
+                                onOpenSchematicDictionary = {
+                                    navController.navigate(Routes.ROUTE_SCHEMATIC_DICTIONARY)
                                 },
                                 onOpenBlockDiagram = {
                                     navController.navigate(Routes.ROUTE_BLOCK_DIAGRAM)

@@ -12,6 +12,7 @@ object Routes {
     const val ROUTE_BASIC_ELECTRONICS = "basic_electronics"
     const val ROUTE_COMPONENT_MEASUREMENT = "component_measurement"
     const val ROUTE_SCHEMATIC_DICTIONARY = "schematic_dictionary"
+    const val ROUTE_SCHEMATIC_READING = "schematic_reading"
     const val ROUTE_BASIC_TOOLS = "basic_tools"
     const val ROUTE_WORKING_VOLTAGE = "working_voltage"
     const val ROUTE_BLOCK_DIAGRAM = "block_diagram"

@@ -6,11 +6,13 @@ import com.example.data.BlockDiagramCatalog
 import com.example.data.CurriculumCatalog
 import com.example.data.DetailedBlockSchematicsCatalog
 import com.example.data.DetailedIcPinoutCatalog
+import com.example.data.SchematicReadingCatalog
 import com.example.data.SimulatorCatalog
 import com.example.data.WorkingVoltageCatalog
 import com.example.model.BlockDiagramDomain
 import com.example.model.IcPinSide
 import com.example.model.ModuleDifficulty
+import com.example.model.SchematicNetCategory
 import com.example.model.SchematicPartKind
 import com.example.model.ToolCategory
 import com.example.model.WorkingVoltageCategory
@@ -224,5 +226,37 @@ class CurriculumDifficultyTest {
             .map { it.chipDesignator }
             .toSet()
         assertTrue("Charger block must include U_CHG and U_OVP", chargerChipNames.containsAll(listOf("U_CHG", "U_OVP")))
+    }
+
+    @Test
+    fun schematicReadingCatalogCoversRulesNetCodesAndQuestions() {
+        val rules = SchematicReadingCatalog.readingRules
+        assertEquals(6, rules.size)
+        rules.forEachIndexed { idx, rule ->
+            assertEquals(idx + 1, rule.stepNumber)
+            assertTrue(rule.title.isNotBlank())
+            assertTrue(rule.schematicSyntaxExample.isNotBlank())
+            assertTrue(rule.explanation.isNotBlank())
+            assertTrue(rule.technicianTrap.isNotBlank())
+        }
+
+        val nets = SchematicReadingCatalog.netAbbreviations
+        assertTrue(nets.size >= 10)
+        assertEquals(SchematicNetCategory.entries.toSet(), nets.map { it.category }.toSet())
+        nets.forEach { net ->
+            assertTrue(net.code.isNotBlank())
+            assertTrue(net.meaning.isNotBlank())
+            assertTrue(net.typicalVoltage.isNotBlank())
+            assertTrue(net.readingTip.isNotBlank())
+        }
+
+        val questions = SchematicReadingCatalog.tracePracticeQuestions
+        assertTrue(questions.size >= 3)
+        questions.forEach { q ->
+            assertTrue(q.prompt.isNotBlank())
+            assertTrue(q.options.size >= 3)
+            assertTrue(q.correctIndex in q.options.indices)
+            assertTrue(q.explanation.isNotBlank())
+        }
     }
 }

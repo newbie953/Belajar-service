@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.ElectricBolt
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.Schema
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -87,8 +88,8 @@ private enum class HardwareBasicMaterialOption(
     val testTagKey: String,
 ) {
     BASIC_TOOLS(
-        tierBadge = "DASAR 1 • 12 ALAT WAJIB",
-        dropdownLabel = "Dasar 1 • Perkenalan Alat",
+        tierBadge = "TAHAP 1 • 12 ALAT WAJIB",
+        dropdownLabel = "Tahap 1 • Perkenalan Alat",
         title = "Perkenalan Alat",
         subtitle = "12 alat wajib service HP Android & SOP aman",
         description = "Kenali obeng presisi, spudger, pinset ESD, multimeter, DC power supply, hot air blower, solder, fluks & cairan IPA beserta cara pakai aman.",
@@ -98,8 +99,8 @@ private enum class HardwareBasicMaterialOption(
         testTagKey = "basic_tools",
     ),
     COMPONENTS_AND_FUNCTIONS(
-        tierBadge = "DASAR 2 • LISTRIK & KOMPONEN",
-        dropdownLabel = "Dasar 2 • Perkenalan Komponen dan Fungsi",
+        tierBadge = "TAHAP 2 • LISTRIK & KOMPONEN",
+        dropdownLabel = "Tahap 2 • Perkenalan Komponen dan Fungsi",
         title = "Perkenalan Komponen dan Fungsi",
         subtitle = "Arus, Tegangan, Resistansi, C, R, D & Q",
         description = "Pelajari Arus, Tegangan, Resistansi (Hukum Ohm interaktif) serta fungsi, cara kerja, & gejala rusak Kapasitor, Resistor, Dioda, dan Transistor.",
@@ -109,8 +110,8 @@ private enum class HardwareBasicMaterialOption(
         testTagKey = "components_functions",
     ),
     SCHEMATIC_AND_PCB_DICTIONARY(
-        tierBadge = "DASAR 2 • KAMUS SIMBOL & PCB",
-        dropdownLabel = "Dasar 2 • Kamus Simbol dan PCB",
+        tierBadge = "TAHAP 3 • KAMUS SIMBOL & PCB",
+        dropdownLabel = "Tahap 3 • Kamus Simbol dan PCB",
         title = "Kamus Simbol & Gambar PCB",
         subtitle = "Foto fisik PCB, kode R/C/L/D/U/Q/F & simbol skema",
         description = "Kenali contoh gambar fisik komponen SMD di papan mesin HP Android, kode huruf pada skema (R, C, L, D, U, Q, F, J, Y, TP), dan arti simbolnya.",
@@ -119,9 +120,20 @@ private enum class HardwareBasicMaterialOption(
         accent = SolderAmber,
         testTagKey = "schematic_dictionary",
     ),
+    SCHEMATIC_READING(
+        tierBadge = "TAHAP 4 • PANDUAN SKEMATIK",
+        dropdownLabel = "Tahap 4 • Belajar Membaca Skematik",
+        title = "Belajar Membaca Skematik",
+        subtitle = "Titik dot vs silang, kode part, net label & latihan",
+        description = "Pelajari cara membaca skematik resmi HP Android: arti titik sambungan dot vs garis bersilangan, nama jalur (VPH_PWR, _N), tanda panah halaman, Pin 1 & DNP.",
+        actionLabel = "Buka Belajar Membaca Skematik",
+        icon = Icons.Default.Schema,
+        accent = ElectricCyan,
+        testTagKey = "schematic_reading",
+    ),
     COMPONENT_MEASUREMENT(
-        tierBadge = "REFERENSI & ANALISA • NILAI Ω",
-        dropdownLabel = "Analisa • Pengukuran Komponen & Nilai Ω",
+        tierBadge = "TAHAP 5 • UKUR & NILAI Ω",
+        dropdownLabel = "Tahap 5 • Pengukuran Komponen & Nilai Ω",
         title = "Pengukuran Komponen & Nilai Normal",
         subtitle = "SOP multimeter & nilai resistansi normal PCB",
         description = "Panduan SOP pengukuran komponen di papan PCB serta daftar nilai Ohm (Ω) dan dioda mode normal vs short/putus pada komponen utama.",
@@ -131,8 +143,8 @@ private enum class HardwareBasicMaterialOption(
         testTagKey = "component_measurement",
     ),
     WORKING_VOLTAGE(
-        tierBadge = "REFERENSI & ANALISA • SYARAT KERJA",
-        dropdownLabel = "Analisa • Tegangan Syarat Kerja IC",
+        tierBadge = "TAHAP 6 • SYARAT KERJA IC",
+        dropdownLabel = "Tahap 6 • Tegangan Syarat Kerja IC",
         title = "Tegangan Syarat Kerja",
         subtitle = "VIN, EN, CLK, RST pada PMIC, CPU, UFS, LCD",
         description = "Pahami tegangan syarat kerja wajib (VCC, VIO, Enable, Clock, Reset) agar PMIC, CPU, Charger, UFS, LCD, Touch, Sinyal & Kamera bekerja normal.",
@@ -142,8 +154,8 @@ private enum class HardwareBasicMaterialOption(
         testTagKey = "working_voltage",
     ),
     BLOCK_DIAGRAM_AND_IC(
-        tierBadge = "REFERENSI & ANALISA • SKEMA BLOK & IC",
-        dropdownLabel = "Analisa • Block Diagram & Skema Kaki IC",
+        tierBadge = "TAHAP 7 • BLOK & KAKI IC",
+        dropdownLabel = "Tahap 7 • Block Diagram & Skema Kaki IC",
         title = "Block Diagram & Skema Jalur Kaki IC",
         subtitle = "14 blok, jalur komponen detail & pinout kaki IC",
         description = "Peta 14 blok fungsional HP Android lengkap dengan jalur komponen dari awalan hingga akhir fungsi serta diagram alur perkaki IC per blok.",
@@ -153,6 +165,19 @@ private enum class HardwareBasicMaterialOption(
         testTagKey = "block_diagram",
     ),
 }
+
+private val dasar1ToolAndComponentOptions = listOf(
+    HardwareBasicMaterialOption.BASIC_TOOLS,
+    HardwareBasicMaterialOption.COMPONENTS_AND_FUNCTIONS,
+    HardwareBasicMaterialOption.SCHEMATIC_AND_PCB_DICTIONARY,
+    HardwareBasicMaterialOption.SCHEMATIC_READING,
+)
+
+private val dasar2DiagnosisAndAnalysisOptions = listOf(
+    HardwareBasicMaterialOption.COMPONENT_MEASUREMENT,
+    HardwareBasicMaterialOption.WORKING_VOLTAGE,
+    HardwareBasicMaterialOption.BLOCK_DIAGRAM_AND_IC,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -166,12 +191,13 @@ fun HardwareMenuScreen(
     onOpenBasicTools: () -> Unit,
     onOpenBasicElectronics: () -> Unit,
     onOpenSchematicDictionary: () -> Unit,
+    onOpenSchematicReading: () -> Unit,
     onOpenComponentMeasurement: () -> Unit,
     onOpenWorkingVoltage: () -> Unit,
     onOpenBlockDiagram: () -> Unit,
 ) {
-    var selectedMaterial by remember { mutableStateOf(HardwareBasicMaterialOption.BASIC_TOOLS) }
-    var dropdownExpanded by remember { mutableStateOf(false) }
+    var selectedDasar1 by remember { mutableStateOf(dasar1ToolAndComponentOptions.first()) }
+    var selectedDasar2 by remember { mutableStateOf(dasar2DiagnosisAndAnalysisOptions.first()) }
     var selectedDifficulty by remember { mutableStateOf<ModuleDifficulty?>(null) }
 
     val filteredModules = remember(modules, selectedDifficulty) {
@@ -179,11 +205,12 @@ fun HardwareMenuScreen(
         else modules.filter { it.difficulty == selectedDifficulty }
     }
 
-    fun openSelectedMaterial(option: HardwareBasicMaterialOption) {
+    fun openMaterial(option: HardwareBasicMaterialOption) {
         when (option) {
             HardwareBasicMaterialOption.BASIC_TOOLS -> onOpenBasicTools()
             HardwareBasicMaterialOption.COMPONENTS_AND_FUNCTIONS -> onOpenBasicElectronics()
             HardwareBasicMaterialOption.SCHEMATIC_AND_PCB_DICTIONARY -> onOpenSchematicDictionary()
+            HardwareBasicMaterialOption.SCHEMATIC_READING -> onOpenSchematicReading()
             HardwareBasicMaterialOption.COMPONENT_MEASUREMENT -> onOpenComponentMeasurement()
             HardwareBasicMaterialOption.WORKING_VOLTAGE -> onOpenWorkingVoltage()
             HardwareBasicMaterialOption.BLOCK_DIAGRAM_AND_IC -> onOpenBlockDiagram()
@@ -287,13 +314,13 @@ fun HardwareMenuScreen(
                                         fontWeight = FontWeight.Bold,
                                     )
                                     Text(
-                                        text = "Materi Dasar, Analisa & Kurikulum Tahap 1–3",
+                                        text = "Dasar 1, Dasar 2 & Kurikulum Bertahap",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     Text(
-                                        text = "Pilih materi dasar lewat menu dropdown atau pelajari modul terstruktur dari Tahap 1 (Pemula), Tahap 2 (Menengah), hingga Tahap 3 (Mahir).",
+                                        text = "Pilih materi Dasar 1 (Perkenalan Alat & Komponen), Dasar 2 (Diagnosis & Analisa), serta modul Kategori Tingkat Belajar di bawah.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -303,137 +330,36 @@ fun HardwareMenuScreen(
                     }
                 }
 
-                // Menu Pilihan Materi Dasar (Dropdown Box + Kartu Preview)
+                // Dropdown 1: Dasar 1 Perkenalan Alat dan Komponen (Tahap 1–4)
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "Menu Pilihan Materi Dasar",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
-                            Text(
-                                text = "${HardwareBasicMaterialOption.entries.size} Materi",
-                                fontFamily = TechMonoFontFamily,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = ElectricCyan,
-                            )
-                        }
+                    HardwareMaterialDropdownSection(
+                        sectionTitle = "Dasar 1: Perkenalan Alat dan Komponen",
+                        stageRangeLabel = "Tahap 1 – 4",
+                        fieldLabel = "Dasar 1 Perkenalan Alat dan Komponen",
+                        options = dasar1ToolAndComponentOptions,
+                        selectedOption = selectedDasar1,
+                        onSelectOption = { selectedDasar1 = it },
+                        onOpenOption = { openMaterial(it) },
+                        dropdownTestTag = "hardware_dasar1_dropdown",
+                        previewCardTestTag = "hardware_dasar1_selected_card",
+                        openButtonTestTag = "hardware_dasar1_open_button",
+                    )
+                }
 
-                        ExposedDropdownMenuBox(
-                            expanded = dropdownExpanded,
-                            onExpandedChange = { dropdownExpanded = !dropdownExpanded },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            OutlinedTextField(
-                                value = selectedMaterial.dropdownLabel,
-                                onValueChange = {},
-                                readOnly = true,
-                                singleLine = true,
-                                label = { Text("Pilih Materi Hardware") },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = selectedMaterial.icon,
-                                        contentDescription = null,
-                                        tint = selectedMaterial.accent,
-                                    )
-                                },
-                                trailingIcon = {
-                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = dropdownExpanded)
-                                },
-                                shape = RoundedCornerShape(14.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = selectedMaterial.accent,
-                                    unfocusedBorderColor = selectedMaterial.accent.copy(alpha = 0.55f),
-                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                ),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
-                                    .testTag("hardware_material_dropdown"),
-                            )
-
-                            ExposedDropdownMenu(
-                                expanded = dropdownExpanded,
-                                onDismissRequest = { dropdownExpanded = false },
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            ) {
-                                HardwareBasicMaterialOption.entries.forEachIndexed { idx, option ->
-                                    if (idx > 0) {
-                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                                    }
-                                    val isSelected = option == selectedMaterial
-                                    DropdownMenuItem(
-                                        text = {
-                                            Column(
-                                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                                                modifier = Modifier.padding(vertical = 4.dp),
-                                            ) {
-                                                Surface(
-                                                    color = option.accent.copy(alpha = 0.16f),
-                                                    shape = RoundedCornerShape(5.dp),
-                                                ) {
-                                                    Text(
-                                                        text = option.tierBadge,
-                                                        fontFamily = TechMonoFontFamily,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = option.accent,
-                                                        fontWeight = FontWeight.Bold,
-                                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                                    )
-                                                }
-                                                Text(
-                                                    text = option.title,
-                                                    style = MaterialTheme.typography.titleSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                )
-                                                Text(
-                                                    text = option.subtitle,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                            }
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = option.icon,
-                                                contentDescription = null,
-                                                tint = option.accent,
-                                            )
-                                        },
-                                        trailingIcon = if (isSelected) {
-                                            {
-                                                Icon(
-                                                    imageVector = Icons.Default.Check,
-                                                    contentDescription = "Terpilih",
-                                                    tint = option.accent,
-                                                )
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                        onClick = {
-                                            selectedMaterial = option
-                                            dropdownExpanded = false
-                                        },
-                                        modifier = Modifier.testTag("hardware_dropdown_${option.testTagKey}"),
-                                    )
-                                }
-                            }
-                        }
-
-                        HardwareSelectedMaterialCard(
-                            option = selectedMaterial,
-                            onOpen = { openSelectedMaterial(selectedMaterial) },
-                        )
-                    }
+                // Dropdown 2: Dasar 2 Diagnosis dan Analisa (Tahap 5–7)
+                item {
+                    HardwareMaterialDropdownSection(
+                        sectionTitle = "Dasar 2: Diagnosis dan Analisa",
+                        stageRangeLabel = "Tahap 5 – 7",
+                        fieldLabel = "Dasar 2 Diagnosis dan Analisa",
+                        options = dasar2DiagnosisAndAnalysisOptions,
+                        selectedOption = selectedDasar2,
+                        onSelectOption = { selectedDasar2 = it },
+                        onOpenOption = { openMaterial(it) },
+                        dropdownTestTag = "hardware_dasar2_dropdown",
+                        previewCardTestTag = "hardware_dasar2_selected_card",
+                        openButtonTestTag = "hardware_dasar2_open_button",
+                    )
                 }
 
                 // Kategori Tingkat Belajar (Tahap 1 Pemula, Tahap 2 Menengah, Tahap 3 Mahir)
@@ -495,9 +421,162 @@ fun HardwareMenuScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HardwareMaterialDropdownSection(
+    sectionTitle: String,
+    stageRangeLabel: String,
+    fieldLabel: String,
+    options: List<HardwareBasicMaterialOption>,
+    selectedOption: HardwareBasicMaterialOption,
+    onSelectOption: (HardwareBasicMaterialOption) -> Unit,
+    onOpenOption: (HardwareBasicMaterialOption) -> Unit,
+    dropdownTestTag: String,
+    previewCardTestTag: String,
+    openButtonTestTag: String,
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = sectionTitle,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stageRangeLabel,
+                fontFamily = TechMonoFontFamily,
+                style = MaterialTheme.typography.labelSmall,
+                color = selectedOption.accent,
+            )
+        }
+
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            OutlinedTextField(
+                value = selectedOption.dropdownLabel,
+                onValueChange = {},
+                readOnly = true,
+                singleLine = true,
+                label = { Text(fieldLabel) },
+                leadingIcon = {
+                    Icon(
+                        imageVector = selectedOption.icon,
+                        contentDescription = null,
+                        tint = selectedOption.accent,
+                    )
+                },
+                trailingIcon = {
+                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                },
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = selectedOption.accent,
+                    unfocusedBorderColor = selectedOption.accent.copy(alpha = 0.55f),
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
+                    .testTag(dropdownTestTag),
+            )
+
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                options.forEachIndexed { idx, option ->
+                    if (idx > 0) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                    val isSelected = option == selectedOption
+                    DropdownMenuItem(
+                        text = {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                modifier = Modifier.padding(vertical = 4.dp),
+                            ) {
+                                Surface(
+                                    color = option.accent.copy(alpha = 0.16f),
+                                    shape = RoundedCornerShape(5.dp),
+                                ) {
+                                    Text(
+                                        text = option.tierBadge,
+                                        fontFamily = TechMonoFontFamily,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = option.accent,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    )
+                                }
+                                Text(
+                                    text = option.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = option.subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = option.icon,
+                                contentDescription = null,
+                                tint = option.accent,
+                            )
+                        },
+                        trailingIcon = if (isSelected) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = "Terpilih",
+                                    tint = option.accent,
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                        onClick = {
+                            onSelectOption(option)
+                            expanded = false
+                        },
+                        modifier = Modifier.testTag("hardware_dropdown_${option.testTagKey}"),
+                    )
+                }
+            }
+        }
+
+        HardwareSelectedMaterialCard(
+            option = selectedOption,
+            cardTestTag = previewCardTestTag,
+            buttonTestTag = openButtonTestTag,
+            onOpen = { onOpenOption(selectedOption) },
+        )
+    }
+}
+
 @Composable
 private fun HardwareSelectedMaterialCard(
     option: HardwareBasicMaterialOption,
+    cardTestTag: String,
+    buttonTestTag: String,
     onOpen: () -> Unit,
 ) {
     Card(
@@ -509,7 +588,7 @@ private fun HardwareSelectedMaterialCard(
         border = BorderStroke(1.dp, option.accent.copy(alpha = 0.52f)),
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("hardware_selected_material_card"),
+            .testTag(cardTestTag),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -574,7 +653,7 @@ private fun HardwareSelectedMaterialCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .testTag("hardware_open_selected_material_button"),
+                    .testTag(buttonTestTag),
             ) {
                 Text(
                     text = option.actionLabel,
