@@ -54,9 +54,26 @@ class CurriculumDifficultyTest {
     }
 
     @Test
-    fun basicElectronicsCatalogCoversQuantitiesAndFourComponents() {
+    fun basicElectronicsCatalogCoversQuantitiesAndComponents() {
         assertEquals(3, BasicElectronicsCatalog.electricalQuantities.size)
-        assertEquals(4, BasicElectronicsCatalog.componentFunctions.size)
+        val components = BasicElectronicsCatalog.componentFunctions
+        assertEquals(9, components.size)
+        val types = components.map { it.symbolType }.toSet()
+        assertTrue(
+            types.containsAll(
+                listOf(
+                    com.example.model.SchematicSymbolType.CAPACITOR,
+                    com.example.model.SchematicSymbolType.RESISTOR,
+                    com.example.model.SchematicSymbolType.DIODE,
+                    com.example.model.SchematicSymbolType.TRANSISTOR,
+                    com.example.model.SchematicSymbolType.IC_CHIP,
+                    com.example.model.SchematicSymbolType.INDUCTOR,
+                    com.example.model.SchematicSymbolType.FUSE,
+                    com.example.model.SchematicSymbolType.CRYSTAL,
+                    com.example.model.SchematicSymbolType.CONNECTOR,
+                ),
+            ),
+        )
         val amps = BasicElectronicsCatalog.calculateCurrentAmps(voltage = 4.0f, resistance = 2.0f)
         assertEquals(2.0f, amps, 0.001f)
     }

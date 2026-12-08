@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -55,14 +57,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.data.BasicElectronicsCatalog
 import com.example.model.ComponentFunctionSpec
 import com.example.model.ElectricalQuantitySpec
-import com.example.ui.components.SchematicSymbolBox
+import com.example.model.SchematicSymbolType
 import com.example.ui.theme.CrimsonShort
 import com.example.ui.theme.ElectricCyan
 import com.example.ui.theme.EmeraldPass
@@ -73,7 +79,7 @@ import java.util.Locale
 private enum class ElectronicsSectionFilter(val label: String) {
     ALL("Semua Materi"),
     QUANTITIES("Arus, Tegangan & Resistansi"),
-    COMPONENTS("Kapasitor, Resistor, Dioda, Transistor"),
+    COMPONENTS("Komponen & IC SMD"),
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -223,12 +229,12 @@ fun BasicElectronicsScreen(
                     item {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
-                                text = "Materi 2: Fungsi Kapasitor, Resistor, Dioda & Transistor",
+                                text = "Materi 2: Fungsi Komponen & IC SMD",
                                 style = MaterialTheme.typography.titleLarge,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
                             Text(
-                                text = "Mengenal tugas masing-masing komponen di mesin HP, jenis SMD-nya, cara mengukur, dan gejala saat rusak.",
+                                text = "Mengenal bentuk fisik nyata dan fungsi Kapasitor, Resistor, Dioda, Transistor, IC, Induktor/Koil, Sekring, Kristal, serta Konektor di mesin HP.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -677,32 +683,45 @@ private fun ComponentFunctionCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                SchematicSymbolBox(symbolType = spec.symbolType)
+                Box(
+                    modifier = Modifier
+                        .size(width = 120.dp, height = 90.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(
+                            width = 1.5.dp,
+                            color = SolderAmber.copy(alpha = 0.85f),
+                            shape = RoundedCornerShape(12.dp),
+                        )
+                        .testTag("component_real_image_${spec.id}"),
+                ) {
+                    Image(
+                        painter = painterResource(id = realComponentPhotoRes(spec.symbolType)),
+                        contentDescription = "Gambar nyata komponen ${spec.name}",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
                 Spacer(modifier = Modifier.width(12.dp))
+
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                    Surface(
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = RoundedCornerShape(6.dp),
                     ) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            shape = RoundedCornerShape(6.dp),
-                        ) {
-                            Text(
-                                text = "KODE SKEMA: ${spec.codePrefix}",
-                                fontFamily = TechMonoFontFamily,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = ElectricCyan,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            )
-                        }
+                        Text(
+                            text = "GAMBAR NYATA KOMPONEN",
+                            fontFamily = TechMonoFontFamily,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ElectricCyan,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
                     }
                     Text(
                         text = spec.name,
@@ -786,5 +805,21 @@ private fun ComponentFunctionCard(
                 }
             }
         }
+    }
+}
+
+@DrawableRes
+private fun realComponentPhotoRes(symbolType: SchematicSymbolType): Int {
+    return when (symbolType) {
+        SchematicSymbolType.CAPACITOR -> R.drawable.smd_capacitor_clean_1796706849683
+        SchematicSymbolType.RESISTOR -> R.drawable.smd_resistor_clean_1796706850308
+        SchematicSymbolType.DIODE -> R.drawable.smd_diode_clean_1796706850180
+        SchematicSymbolType.TRANSISTOR -> R.drawable.smd_transistor_clean_1796706850125
+        SchematicSymbolType.IC_CHIP -> R.drawable.smd_ic_chip_1796727236758
+        SchematicSymbolType.INDUCTOR -> R.drawable.smd_inductor_coil_1796727237060
+        SchematicSymbolType.FUSE -> R.drawable.smd_fuse_part_1796727238572
+        SchematicSymbolType.CRYSTAL -> R.drawable.smd_crystal_xtal_1796727238451
+        SchematicSymbolType.CONNECTOR -> R.drawable.smd_fpc_connector_1796727239816
+        SchematicSymbolType.TEST_POINT -> R.drawable.smd_fpc_connector_1796727239816
     }
 }
